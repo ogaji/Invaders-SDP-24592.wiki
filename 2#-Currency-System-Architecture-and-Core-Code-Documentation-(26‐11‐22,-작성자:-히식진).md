@@ -1,122 +1,336 @@
-<head></head><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">1. Purpose and Scope</h2><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">This document describes the overall structure of the Invaders project. It explains the responsibilities of the main source packages, how the main parts of the game work together, and the important connections between them.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The Currency System is included as one subsystem because it connects the shop, Campaign rewards, and saved player data. This document focuses on the overall architecture rather than repeating every detail of the Currency System.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The descriptions below focus on the active game source structure. Archived files are kept separate from the active implementation.</p><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">2. Project Package Structure</h2>
-Package | Main responsibility | Representative classes
--- | -- | --
-engine | Application startup, shared game state, input, drawing, configuration, file access, and gameplay support | Core, Frame, DrawManager, InputManager, GameState, FileManager, GameSettings, GameplayConfig
-screen | Menus, settings pages, shop, hangar, gameplay, and result screens | Screen, TitleScreen, GameModeScreen, GameScreen, ShopScreen, ScoreScreen
-entity | Game-world objects such as ships, enemies, bullets, bosses, and obstacles | Entity, Ship, EnemyShip, Bullet, Boss, EnemyShipFormation
-entity.item | Concrete collectible items and item-effect implementations | ShieldItem, Hyperfire, TwinCanon, ChameleonHull, ClusterGrenadeItem
-item | Item management, item drops, pickup handling, and buff application | ItemManager, ItemDropper, ItemPickupReceiver, BuffManager, ItemApplier
-campaign | Campaign progression, stage data, permanent upgrade calculations, and difficulty adjustment | CampaignManager, CampaignStageData, CampaignUpgrades, DifficultyAdjustWhilePlaying
-level | Level and wave definitions, JSON import/export, and validation | LevelDefinition, WaveDefinition, JsonLevelReader, JsonLevelWriter, LevelValidator
-event | Gameplay event types, listeners, and event publication | GameplayEvent, GameplayEventPublisher, EnemyDefeatedEvent, LevelCompletedEvent
-boss | Boss configuration, spawning, attacks, status, and boss-specific events | BossManager, BossAttackSystem, BossAttackConfig, BossEventManager
-currency | Credits balance, permanent unlocks, player assets, and reward calculation | PlayerAssets, CurrencyBalance, UnlockManager, PlayerAssetsState, RewardSystem
-shop | Shop product definitions and the controller connecting the shop UI to purchase processing | ShopProduct, ShopProducts, ShopController
-records | Run sessions, high-score records, achievements, profile snapshots, and records service | RecordsService, RunSession, RunRecord, Achievement, ProfileStore
-audio | Audio settings, cached audio resources, playback buses, and mixing | AudioManager, AudioControls, AudioCache, AudioBus, AudioMixer
-hud | HUD data snapshots and floating score display | AssetHudSnapshot, FloatingScoreHud
-vfx | Visual effects and sprite-related presentation helpers | ParticleSystem, Particle, Starfield, ShipSprites, RankBadge
 
-<p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The table lists representative classes to show the role of each package. It is not intended to replace the Java source or provide every class and method.</p><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">3. Overall Architecture</h2><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>Core</code><span class="Apple-converted-space"> </span>coordinates the application. It initializes the main window and shared services, then manages screen navigation. Screens present the user interface and forward actions to the relevant game or service classes.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">During gameplay,<span class="Apple-converted-space"> </span><code>GameScreen</code><span class="Apple-converted-space"> </span>coordinates the active game objects and uses other packages for campaign data, events, items, boss behavior, audio, HUD, and visual effects.</p><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    Core["engine.Core"] --&gt; Frame["engine.Frame"]
-    Core --&gt; Services["Shared services"]
-    Core --&gt; Navigation["Screen navigation"]
+## 1. Purpose and Scope
 
-    Frame --&gt; Draw["engine.DrawManager"]
-    Frame --&gt; Input["engine.InputManager"]
-    Navigation --&gt; Screens["screen.*"]
+This document describes the overall structure of the Invaders project. It explains the responsibilities of the main source packages, how the main parts of the game work together, and the important connections between them.
 
-    Screens --&gt; Gameplay["screen.GameScreen"]
-    Gameplay --&gt; Entities["entity.*"]
-    Gameplay --&gt; Items["item.* / entity.item.*"]
-    Gameplay --&gt; Campaign["campaign.*"]
-    Gameplay --&gt; Boss["boss.*"]
-    Gameplay --&gt; Events["event.*"]
+The Currency System is included as one subsystem because it connects the shop, Campaign rewards, and saved player data. This document focuses on the overall architecture rather than repeating every detail of the Currency System.
 
-    Events --&gt; Currency["currency.*"]
-    Events --&gt; Records["records.*"]
-    Services --&gt; Shop["shop.*"]
+The descriptions below focus on the active game source structure. Archived files are kept separate from the active implementation.
 
-    Gameplay -. supporting packages .-&gt; Level["level.*"]
-    Gameplay -. supporting packages .-&gt; Audio["audio.*"]
-    Gameplay -. supporting packages .-&gt; HUD["hud.*"]
-    Gameplay -. supporting packages .-&gt; VFX["vfx.*"]
-    Services --&gt; FileManager["engine.FileManager"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">This is a high-level view of package responsibilities. It does not mean that every class directly depends on every package shown. Individual dependencies are defined by the source code.</p><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4. Main Architecture Components</h2><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.1<span class="Apple-converted-space"> </span><code>engine</code><span class="Apple-converted-space"> </span>— Application and shared services</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>engine</code><span class="Apple-converted-space"> </span>package contains the classes that connect the application and its supporting systems.</p><ul style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><strong><code>Core</code></strong><span class="Apple-converted-space"> </span>starts the application, initializes shared services, manages screen navigation, starts Campaign runs, and coordinates reward settlement and records persistence.</li><li><strong><code>Frame</code></strong><span class="Apple-converted-space"> </span>creates the application window and runs the selected screen.</li><li><strong><code>DrawManager</code></strong><span class="Apple-converted-space"> </span>manages drawing and delegates interface and gameplay rendering to specialized renderer classes.</li><li><strong><code>InputManager</code></strong><span class="Apple-converted-space"> </span>receives keyboard and mouse input and provides the current input state to the active screen.</li><li><strong><code>GameState</code></strong><span class="Apple-converted-space"> </span>stores changing values for the current run, such as level, score, lives, and other stage state.</li><li><strong><code>GameSettings</code>,<span class="Apple-converted-space"> </span><code>GameplayConfig</code>, and<span class="Apple-converted-space"> </span><code>ControlsConfig</code></strong><span class="Apple-converted-space"> </span>provide gameplay, difficulty, and control configuration values.</li><li><strong><code>FileManager</code></strong><span class="Apple-converted-space"> </span>handles file-based data used by the application, including player asset saves and game resources.</li><li><strong><code>Cooldown</code></strong><span class="Apple-converted-space"> </span>provides timing support for gameplay actions.</li><li><strong><code>CustomLevelSession</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>LevelGameplayAdapter</code></strong><span class="Apple-converted-space"> </span>connect custom level data to the gameplay path.</li><li><strong><code>CampaignRewards</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>RewardSettlementCoordinator</code></strong><span class="Apple-converted-space"> </span>connect Campaign reward events to player assets and the save process.</li></ul><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.2<span class="Apple-converted-space"> </span><code>screen</code><span class="Apple-converted-space"> </span>— User interface and navigation</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>screen</code><span class="Apple-converted-space"> </span>package contains the screens displayed to the player. Menu and selection screens include<span class="Apple-converted-space"> </span><code>TitleScreen</code>,<span class="Apple-converted-space"> </span><code>GameModeScreen</code>,<span class="Apple-converted-space"> </span><code>HangarMenuScreen</code>, and<span class="Apple-converted-space"> </span><code>ShipSelectionScreen</code>.<span class="Apple-converted-space"> </span><code>ShopScreen</code><span class="Apple-converted-space"> </span>displays shop products, while settings screens provide configuration options.<span class="Apple-converted-space"> </span><code>GameScreen</code><span class="Apple-converted-space"> </span>runs active gameplay. Result and record screens include<span class="Apple-converted-space"> </span><code>ScoreScreen</code>,<span class="Apple-converted-space"> </span><code>HighScoreScreen</code>, and<span class="Apple-converted-space"> </span><code>PlayerRecordsScreen</code>.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>Destination</code><span class="Apple-converted-space"> </span>represents the navigation result returned by a screen.<span class="Apple-converted-space"> </span><code>Core</code><span class="Apple-converted-space"> </span>uses this result to decide which screen or activity should run next.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>ShopScreen</code><span class="Apple-converted-space"> </span>forwards purchase requests to<span class="Apple-converted-space"> </span><code>ShopController</code>. Purchase validation is handled by the purchase logic and player asset classes rather than by the screen itself.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.3<span class="Apple-converted-space"> </span><code>entity</code>,<span class="Apple-converted-space"> </span><code>item</code>, and<span class="Apple-converted-space"> </span><code>entity.item</code><span class="Apple-converted-space"> </span>— Game objects and item behavior</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>entity</code><span class="Apple-converted-space"> </span>package contains the objects used in the game world.<span class="Apple-converted-space"> </span><code>Entity</code><span class="Apple-converted-space"> </span>is the base type for game objects.<span class="Apple-converted-space"> </span><code>Ship</code>,<span class="Apple-converted-space"> </span><code>EnemyShip</code>,<span class="Apple-converted-space"> </span><code>Boss</code>,<span class="Apple-converted-space"> </span><code>Bullet</code>,<span class="Apple-converted-space"> </span><code>BossBullet</code>,<span class="Apple-converted-space"> </span><code>Grenade</code>,<span class="Apple-converted-space"> </span><code>GrenadeFragment</code>, and<span class="Apple-converted-space"> </span><code>FallingObstacle</code><span class="Apple-converted-space"> </span>represent specific objects.<span class="Apple-converted-space"> </span><code>EnemyShipFormation</code>,<span class="Apple-converted-space"> </span><code>BonusEnemyManager</code>,<span class="Apple-converted-space"> </span><code>BulletPool</code>,<span class="Apple-converted-space"> </span><code>ShipType</code>,<span class="Apple-converted-space"> </span><code>EnemyType</code>, and<span class="Apple-converted-space"> </span><code>BulletType</code><span class="Apple-converted-space"> </span>support grouping, creation, or classification.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>PlayerStatus</code><span class="Apple-converted-space"> </span>and its event/listener classes represent player status changes.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>item</code><span class="Apple-converted-space"> </span>package contains item coordination logic.<span class="Apple-converted-space"> </span><code>ItemManager</code>,<span class="Apple-converted-space"> </span><code>ItemDropper</code>,<span class="Apple-converted-space"> </span><code>ItemPickupReceiver</code>,<span class="Apple-converted-space"> </span><code>BuffManager</code>, and<span class="Apple-converted-space"> </span><code>ItemApplier</code><span class="Apple-converted-space"> </span>support item management, drops, pickup handling, and applying effects.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>entity.item</code><span class="Apple-converted-space"> </span>package contains concrete item implementations, such as<span class="Apple-converted-space"> </span><code>ShieldItem</code>,<span class="Apple-converted-space"> </span><code>Hyperfire</code>,<span class="Apple-converted-space"> </span><code>TwinCanon</code>,<span class="Apple-converted-space"> </span><code>ChameleonHull</code>,<span class="Apple-converted-space"> </span><code>ClusterGrenadeItem</code>, and<span class="Apple-converted-space"> </span><code>AnnihilatorItem</code>. Keeping item coordination separate from concrete item classes makes the roles of these packages easier to distinguish.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.4<span class="Apple-converted-space"> </span><code>campaign</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>level</code><span class="Apple-converted-space"> </span>— Campaign progression and level data</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>campaign</code><span class="Apple-converted-space"> </span>package contains Campaign-specific progression and configuration.</p><ul style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><code>CampaignManager</code><span class="Apple-converted-space"> </span>tracks Campaign progression.</li><li><code>CampaignStageData</code><span class="Apple-converted-space"> </span>represents stage data.</li><li><code>CampaignUpgrades</code><span class="Apple-converted-space"> </span>derives active permanent upgrade effects from player assets.</li><li><code>DifficultyAdjustWhilePlaying</code><span class="Apple-converted-space"> </span>manages in-run difficulty adjustment.</li></ul><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>level</code><span class="Apple-converted-space"> </span>package represents level layouts and waves separately from screen implementation.<span class="Apple-converted-space"> </span><code>LevelDefinition</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>WaveDefinition</code><span class="Apple-converted-space"> </span>hold level and wave data.<span class="Apple-converted-space"> </span><code>EnemyCell</code><span class="Apple-converted-space"> </span>represents an enemy position/type entry.<span class="Apple-converted-space"> </span><code>LevelReader</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>LevelWriter</code><span class="Apple-converted-space"> </span>define read/write interfaces, while<span class="Apple-converted-space"> </span><code>JsonLevelReader</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>JsonLevelWriter</code><span class="Apple-converted-space"> </span>provide JSON implementations.<span class="Apple-converted-space"> </span><code>LevelJsonParser</code>,<span class="Apple-converted-space"> </span><code>LevelValidator</code>,<span class="Apple-converted-space"> </span><code>LevelImportPolicy</code>, and<span class="Apple-converted-space"> </span><code>LevelFormatException</code><span class="Apple-converted-space"> </span>support parsing, validation, import rules, and format errors.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The custom-level session and adapter classes in<span class="Apple-converted-space"> </span><code>engine</code><span class="Apple-converted-space"> </span>connect level data to gameplay.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.5<span class="Apple-converted-space"> </span><code>event</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>boss</code><span class="Apple-converted-space"> </span>— Gameplay notifications and boss behavior</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>event</code><span class="Apple-converted-space"> </span>package provides the general gameplay event structure.<span class="Apple-converted-space"> </span><code>GameplayEvent</code><span class="Apple-converted-space"> </span>is the common event contract,<span class="Apple-converted-space"> </span><code>GameplayEventListener</code><span class="Apple-converted-space"> </span>defines a listener, and<span class="Apple-converted-space"> </span><code>GameplayEventPublisher</code><span class="Apple-converted-space"> </span>registers listeners and publishes events. Event types include<span class="Apple-converted-space"> </span><code>EnemyDefeatedEvent</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>LevelCompletedEvent</code>.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>boss</code><span class="Apple-converted-space"> </span>package contains boss-specific behavior.<span class="Apple-converted-space"> </span><code>BossManager</code><span class="Apple-converted-space"> </span>coordinates boss status, spawning, attacks, and boss events.<span class="Apple-converted-space"> </span><code>BossAttackSystem</code>,<span class="Apple-converted-space"> </span><code>BossAttackConfig</code>,<span class="Apple-converted-space"> </span><code>AttackPattern</code>, and<span class="Apple-converted-space"> </span><code>SpecialAttack</code><span class="Apple-converted-space"> </span>describe attack behavior.<span class="Apple-converted-space"> </span><code>BossEventManager</code>,<span class="Apple-converted-space"> </span><code>BossEvent</code>, and<span class="Apple-converted-space"> </span><code>BossEventListener</code><span class="Apple-converted-space"> </span>support boss-specific notifications. Boss status and spawn-related classes carry the data needed by the boss system.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">General gameplay events and boss-specific events serve separate purposes.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.6<span class="Apple-converted-space"> </span><code>currency</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>shop</code><span class="Apple-converted-space"> </span>— Player assets and purchases</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>currency</code><span class="Apple-converted-space"> </span>package manages Credits, permanent ownership, player asset snapshots, and reward calculation. The<span class="Apple-converted-space"> </span><code>shop</code>package defines products and connects the shop interface to purchase processing.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Main classes include:</p><ul style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><strong><code>PlayerAssets</code></strong><span class="Apple-converted-space"> </span>— shared in-memory entry point for the player’s Credits and permanent unlocks.</li><li><strong><code>CurrencyBalance</code></strong><span class="Apple-converted-space"> </span>— stores the Credits balance and controls valid balance changes.</li><li><strong><code>UnlockManager</code></strong><span class="Apple-converted-space"> </span>— stores permanently unlocked content IDs.</li><li><strong><code>PlayerAssetsState</code></strong><span class="Apple-converted-space"> </span>— snapshot used to save and restore player asset data.</li><li><strong><code>RewardSystem</code></strong><span class="Apple-converted-space"> </span>— calculates rewards and holds pending currency until settlement.</li><li><strong><code>ShopProduct</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>ShopProducts</code></strong><span class="Apple-converted-space"> </span>— define and assemble products displayed in the shop.</li><li><strong><code>ShopController</code></strong><span class="Apple-converted-space"> </span>— connects the shop screen to purchase logic and save operations.</li><li><strong><code>PurchaseSystem</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>PurchaseResult</code></strong><span class="Apple-converted-space"> </span>— process purchase requests and represent their outcomes.</li><li><strong><code>PermanentUpgrade</code></strong><span class="Apple-converted-space"> </span>— defines permanent Campaign upgrade types, levels, prices, and bonuses.</li><li><strong><code>CampaignRewards</code></strong><span class="Apple-converted-space"> </span>— receives Campaign gameplay events and queues applicable rewards.</li><li><strong><code>RewardSettlementCoordinator</code></strong><span class="Apple-converted-space"> </span>— transfers pending rewards to player assets and coordinates saving.</li></ul><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The same<span class="Apple-converted-space"> </span><code>PlayerAssets</code><span class="Apple-converted-space"> </span>instance is used by shop purchases and Campaign reward handling. This keeps the player’s balance and unlock state consistent.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.7<span class="Apple-converted-space"> </span><code>records</code><span class="Apple-converted-space"> </span>— Run records and achievements</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>records</code><span class="Apple-converted-space"> </span>package manages run sessions, records, achievements, and profile data.</p><ul style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><code>RunSession</code><span class="Apple-converted-space"> </span>identifies a play session.</li><li><code>RunRecord</code><span class="Apple-converted-space"> </span>represents a completed run record.</li><li><code>RecordsService</code><span class="Apple-converted-space"> </span>coordinates record and achievement operations.</li><li><code>RunRecordRepository</code><span class="Apple-converted-space"> </span>defines the repository contract, and<span class="Apple-converted-space"> </span><code>InMemoryRunRecordRepository</code><span class="Apple-converted-space"> </span>provides an in-memory implementation.</li><li><code>ProfileSnapshot</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>ProfileStore</code><span class="Apple-converted-space"> </span>represent and store profile data.</li><li><code>Achievement</code><span class="Apple-converted-space"> </span>defines achievement types.</li><li><code>RunRecordFormatter</code><span class="Apple-converted-space"> </span>formats run-record information for display.</li></ul><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The records/profile data is stored separately from player asset data.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4.8<span class="Apple-converted-space"> </span><code>audio</code>,<span class="Apple-converted-space"> </span><code>hud</code>, and<span class="Apple-converted-space"> </span><code>vfx</code><span class="Apple-converted-space"> </span>— Presentation support</h3><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>audio</code><span class="Apple-converted-space"> </span>package handles audio configuration and playback.<span class="Apple-converted-space"> </span><code>AudioControls</code><span class="Apple-converted-space"> </span>applies audio settings,<span class="Apple-converted-space"> </span><code>AudioManager</code>exposes playback operations, and<span class="Apple-converted-space"> </span><code>AudioCache</code>,<span class="Apple-converted-space"> </span><code>AudioResource</code>,<span class="Apple-converted-space"> </span><code>AudioBus</code>, and<span class="Apple-converted-space"> </span><code>AudioMixer</code><span class="Apple-converted-space"> </span>support resource loading and audio playback.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>hud</code><span class="Apple-converted-space"> </span>package contains data and display helpers for the heads-up display.<span class="Apple-converted-space"> </span><code>AssetHudSnapshot</code><span class="Apple-converted-space"> </span>represents asset information used by the HUD, while<span class="Apple-converted-space"> </span><code>FloatingScoreHud</code><span class="Apple-converted-space"> </span>displays score feedback.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>vfx</code><span class="Apple-converted-space"> </span>package contains visual-effect and sprite helpers.<span class="Apple-converted-space"> </span><code>ParticleSystem</code><span class="Apple-converted-space"> </span>manages particles,<span class="Apple-converted-space"> </span><code>Particle</code><span class="Apple-converted-space"> </span>represents an individual particle, and<span class="Apple-converted-space"> </span><code>Starfield</code>,<span class="Apple-converted-space"> </span><code>ShipSprites</code>,<span class="Apple-converted-space"> </span><code>Icon</code>, and<span class="Apple-converted-space"> </span><code>RankBadge</code><span class="Apple-converted-space"> </span>support visual presentation.</p><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5. Main System Flows</h2><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.1 Application startup and screen navigation</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["engine.Core.main()"] --&gt; B["engine.Core.run()"]
-    B --&gt; C["Configure application settings"]
-    C --&gt; D["Create Frame and drawing/input services"]
-    D --&gt; E["Create PlayerAssets and restore saved assets"]
-    E --&gt; F["Initialize ShopController and Campaign reward handling"]
-    F --&gt; G["Initialize RecordsService"]
-    G --&gt; H["Screen navigation"]
-    H --&gt; I["Title / Game Mode / Hangar / Shop / Settings"]
-    H --&gt; J["Campaign gameplay and result screens"]
-    H --&gt; K["High Scores / Player Records"]
-    I --&gt; L["Application exit"]
-    J --&gt; L
-    K --&gt; L
-</code></pre><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.2 Gameplay flow</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["Core starts a Campaign run"] --&gt; B["Create RunSession and GameState"]
-    B --&gt; C["Create and run GameScreen for the stage"]
-    C --&gt; D["Read input through InputManager"]
-    C --&gt; E["Update ship, enemies, bullets, items, obstacles, and boss"]
-    C --&gt; F["Process collisions and stage conditions"]
-    C --&gt; G["Publish gameplay events"]
-    C --&gt; H["Update score, player status, HUD, audio, and visual effects"]
-    D --&gt; I["Stage completion / defeat / exit"]
-    E --&gt; I
-    F --&gt; I
-    G --&gt; I
-    H --&gt; I
-    I --&gt; J["Return to Core and show result screen"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>GameScreen</code><span class="Apple-converted-space"> </span>coordinates the active gameplay. Entity, item, boss, event, audio, HUD, and visual-effect classes provide specialized behavior used during the gameplay flow.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.3 Level data flow</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["JSON level data"] --&gt; B["JsonLevelReader / LevelJsonParser"]
-    B --&gt; C["LevelValidator and import policy"]
-    C --&gt; D["LevelDefinition"]
-    D --&gt; E["WaveDefinition"]
-    E --&gt; F["CustomLevelSession / LevelGameplayAdapter"]
-    F --&gt; G["Gameplay screen"]
-    G -. export path .-&gt; H["JsonLevelWriter"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>JsonLevelWriter</code><span class="Apple-converted-space"> </span>provides the corresponding export path. The reader/writer interfaces keep level data handling separate from the gameplay code that uses the definitions.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.4 Gameplay event and records flow</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["Gameplay action"] --&gt; B["GameplayEventPublisher"]
-    B --&gt; C["EnemyDefeatedEvent"]
-    B --&gt; D["LevelCompletedEvent"]
-    B --&gt; E["Other published gameplay events"]
-    C --&gt; F["Registered listeners"]
-    D --&gt; F
-    E --&gt; F
-    F --&gt; G["CampaignRewards"]
-    F --&gt; H["Other registered listeners"]
-    G --&gt; I["Reward processing"]
-    H --&gt; J["Records and other event-related processing"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The event publisher distributes gameplay events to registered listeners.<span class="Apple-converted-space"> </span><code>CampaignRewards</code><span class="Apple-converted-space"> </span>uses relevant events to determine which rewards should be queued. Records-related components handle run and achievement data through the records service.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.5 Shop purchase flow</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["ShopScreen"] --&gt; B["ShopController"]
-    B --&gt; C["Purchase processing"]
-    C --&gt; D["Check product and purchase requirements"]
-    C --&gt; E["Check ownership and available Credits"]
-    D --&gt; F{"Purchase accepted?"}
-    E --&gt; F
-    F -- No --&gt; G["Return purchase result"]
-    F -- Yes --&gt; H["Update PlayerAssets"]
-    H --&gt; I["ShopController requests save"]
-    I --&gt; J["FileManager"]
-    J --&gt; K["player_assets.properties"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The shop screen forwards the selected product request. Purchase processing and player asset updates are handled by the relevant logic classes.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">A successful in-memory purchase and a successful disk save are separate outcomes. If saving fails after the purchase updates memory, the latest state can be saved again without processing the purchase a second time.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.6 Campaign reward and settlement flow</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["EnemyDefeatedEvent / LevelCompletedEvent"] --&gt; B["CampaignRewards"]
-    B --&gt; C["RewardSystem"]
-    C --&gt; D["Pending reward amount"]
-    D --&gt; E["RewardSettlementCoordinator"]
-    E --&gt; F["Transfer pending reward to PlayerAssets"]
-    F --&gt; G["PlayerAssets snapshot"]
-    G --&gt; H["FileManager"]
-    H --&gt; I["player_assets.properties"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>RewardSystem</code><span class="Apple-converted-space"> </span>calculates and accumulates pending currency.<span class="Apple-converted-space"> </span><code>CampaignRewards</code><span class="Apple-converted-space"> </span>connects Campaign events to reward calculation and prevents duplicate defeat events from being rewarded within a run.<span class="Apple-converted-space"> </span><code>RewardSettlementCoordinator</code>transfers the pending amount and coordinates saving.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">A save retry saves the latest player asset snapshot without transferring the same reward again.</p><h3 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5.7 Records and profile persistence</h3><pre style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-mermaid">flowchart TD
-    A["Gameplay / completed run"] --&gt; B["RecordsService"]
-    B --&gt; C["RunSession / RunRecord"]
-    B --&gt; D["Achievement checks"]
-    C --&gt; E["ProfileSnapshot"]
-    D --&gt; E
-    E --&gt; F["ProfileStore"]
-    F --&gt; G["records-achievements.properties"]
-</code></pre><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The records/profile path is separate from the player asset path. Run records and achievement/profile data are not part of the Credits save file.</p><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">6. Persistence and Data Boundaries</h2><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Player asset data is stored in<span class="Apple-converted-space"> </span><code>player_assets.properties</code>. It contains the balance, unlocked content IDs, and item-quantity data retained by the save format.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Records and achievement/profile data use a separate persistence path through<span class="Apple-converted-space"> </span><code>ProfileStore</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>records-achievements.properties</code>.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The project has two related but distinct item areas:</p><ul style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><code>item</code><span class="Apple-converted-space"> </span>contains item management, drops, pickup handling, and buff application.</li><li><code>entity.item</code><span class="Apple-converted-space"> </span>contains concrete item implementations.</li></ul><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The<span class="Apple-converted-space"> </span><code>itemQuantities</code><span class="Apple-converted-space"> </span>field in the player asset save format is retained data. It should not be described as a complete inventory service.</p><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Older Endless-related files are kept under<span class="Apple-converted-space"> </span><code>archive/endless/</code><span class="Apple-converted-space"> </span>and are not part of the active<span class="Apple-converted-space"> </span><code>src</code><span class="Apple-converted-space"> </span>architecture described here.</p><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">7. Important Architecture Rules</h2><ol style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><strong>Core coordinates the application.</strong><span class="Apple-converted-space"> </span>It initializes shared services and manages screen navigation.</li><li><strong>Frame runs screens.</strong><span class="Apple-converted-space"> </span>Screen classes implement their own interface or gameplay behavior.</li><li><strong>GameScreen coordinates gameplay.</strong><span class="Apple-converted-space"> </span>Entity, item, boss, event, audio, HUD, and VFX classes provide specialized responsibilities.</li><li><strong>General gameplay events and boss events are separate.</strong><span class="Apple-converted-space"> </span>The general<span class="Apple-converted-space"> </span><code>event</code><span class="Apple-converted-space"> </span>publisher handles gameplay events, while boss event classes handle boss-specific notifications.</li><li><strong>Screens forward requests to service/controller classes.</strong><span class="Apple-converted-space"> </span>For example,<span class="Apple-converted-space"> </span><code>ShopScreen</code><span class="Apple-converted-space"> </span>forwards purchase requests to<span class="Apple-converted-space"> </span><code>ShopController</code>.</li><li><strong>The same PlayerAssets instance is shared.</strong><span class="Apple-converted-space"> </span>Shop purchases and Campaign rewards update the same in-memory player asset state.</li><li><strong>A save retry must not repeat a transaction.</strong><span class="Apple-converted-space"> </span>Retrying persistence saves the latest snapshot without repeating a purchase or reward transfer.</li><li><strong>Player asset data and records data are separate.</strong><span class="Apple-converted-space"> </span><code>player_assets.properties</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>records-achievements.properties</code><span class="Apple-converted-space"> </span>serve different purposes.</li><li><strong>Active source and archived code are separate.</strong><span class="Apple-converted-space"> </span>Files under<span class="Apple-converted-space"> </span><code>archive/</code><span class="Apple-converted-space"> </span>are not presented as active<span class="Apple-converted-space"> </span><code>src/</code>implementation.</li><li><strong>Item management and concrete item classes have separate roles.</strong><span class="Apple-converted-space"> </span><code>item</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>entity.item</code><span class="Apple-converted-space"> </span>should not be merged into one package description.</li></ol><h2 style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">8. Source Areas Covered</h2><ul style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li><code>src/engine/</code><span class="Apple-converted-space"> </span>— application startup, frame, drawing, input, game state, settings/configuration, file handling, custom-level support, and reward settlement.</li><li><code>src/screen/</code><span class="Apple-converted-space"> </span>— screen base class, gameplay screen, menus, settings, shop, hangar, and result/record screens.</li><li><code>src/entity/</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>src/entity/item/</code><span class="Apple-converted-space"> </span>— game entities, player status, enemy formation, bullets, obstacles, and concrete item classes.</li><li><code>src/item/</code><span class="Apple-converted-space"> </span>— item management, drops, pickup handling, and buff application.</li><li><code>src/campaign/</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>src/level/</code><span class="Apple-converted-space"> </span>— Campaign progression, upgrades, difficulty adjustment, level/wave models, JSON reader/writer, and validation.</li><li><code>src/event/</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>src/boss/</code><span class="Apple-converted-space"> </span>— gameplay event publication, event types/listeners, boss management, attacks, and boss events.</li><li><code>src/currency/</code><span class="Apple-converted-space"> </span>and<span class="Apple-converted-space"> </span><code>src/shop/</code><span class="Apple-converted-space"> </span>— player assets, balance, unlocks, purchase/reward logic, shop products, and shop controller.</li><li><code>src/records/</code><span class="Apple-converted-space"> </span>— run sessions, records, achievements, profile store, and records service.</li><li><code>src/audio/</code>,<span class="Apple-converted-space"> </span><code>src/hud/</code>, and<span class="Apple-converted-space"> </span><code>src/vfx/</code><span class="Apple-converted-space"> </span>— audio playback, HUD data/display, and visual-effect helpers.</li></ul><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">This document summarizes the architecture and main responsibilities. Exact method signatures and detailed behavior are defined by the corresponding Java source files.</p>
+## 2. Project Package Structure
+
+| Package | Main responsibility | Representative classes |
+|---|---|---|
+| `engine` | Application startup, shared game state, input, drawing, configuration, file access, and gameplay support | `Core`, `Frame`, `DrawManager`, `InputManager`, `GameState`, `FileManager`, `GameSettings`, `GameplayConfig` |
+| `screen` | Menus, settings pages, shop, hangar, gameplay, and result screens | `Screen`, `TitleScreen`, `GameModeScreen`, `GameScreen`, `ShopScreen`, `ScoreScreen` |
+| `entity` | Game-world objects such as ships, enemies, bullets, bosses, and obstacles | `Entity`, `Ship`, `EnemyShip`, `Bullet`, `Boss`, `EnemyShipFormation` |
+| `entity.item` | Concrete collectible items and item-effect implementations | `ShieldItem`, `Hyperfire`, `TwinCanon`, `ChameleonHull`, `ClusterGrenadeItem` |
+| `item` | Item management, item drops, pickup handling, and buff application | `ItemManager`, `ItemDropper`, `ItemPickupReceiver`, `BuffManager`, `ItemApplier` |
+| `campaign` | Campaign progression, stage data, permanent upgrade calculations, and difficulty adjustment | `CampaignManager`, `CampaignStageData`, `CampaignUpgrades`, `DifficultyAdjustWhilePlaying` |
+| `level` | Level and wave definitions, JSON import/export, and validation | `LevelDefinition`, `WaveDefinition`, `JsonLevelReader`, `JsonLevelWriter`, `LevelValidator` |
+| `event` | Gameplay event types, listeners, and event publication | `GameplayEvent`, `GameplayEventPublisher`, `EnemyDefeatedEvent`, `LevelCompletedEvent` |
+| `boss` | Boss configuration, spawning, attacks, status, and boss-specific events | `BossManager`, `BossAttackSystem`, `BossAttackConfig`, `BossEventManager` |
+| `currency` | Credits balance, permanent unlocks, player assets, and reward calculation | `PlayerAssets`, `CurrencyBalance`, `UnlockManager`, `PlayerAssetsState`, `RewardSystem` |
+| `shop` | Shop product definitions and the controller connecting the shop UI to purchase processing | `ShopProduct`, `ShopProducts`, `ShopController` |
+| `records` | Run sessions, high-score records, achievements, profile snapshots, and records service | `RecordsService`, `RunSession`, `RunRecord`, `Achievement`, `ProfileStore` |
+| `audio` | Audio settings, cached audio resources, playback buses, and mixing | `AudioManager`, `AudioControls`, `AudioCache`, `AudioBus`, `AudioMixer` |
+| `hud` | HUD data snapshots and floating score display | `AssetHudSnapshot`, `FloatingScoreHud` |
+| `vfx` | Visual effects and sprite-related presentation helpers | `ParticleSystem`, `Particle`, `Starfield`, `ShipSprites`, `RankBadge` |
+
+The table lists representative classes to show the role of each package. It is not intended to replace the Java source or provide every class and method.
+
+## 3. Overall Architecture
+
+`Core` coordinates the application. It initializes the main window and shared services, then manages screen navigation. Screens present the user interface and forward actions to the relevant game or service classes.
+
+During gameplay, `GameScreen` coordinates the active game objects and uses other packages for campaign data, events, items, boss behavior, audio, HUD, and visual effects.
+
+```mermaid
+flowchart TD
+    Core["engine.Core"] --> Frame["engine.Frame"]
+    Core --> Services["Shared services"]
+    Core --> Navigation["Screen navigation"]
+
+    Frame --> Draw["engine.DrawManager"]
+    Frame --> Input["engine.InputManager"]
+    Navigation --> Screens["screen.*"]
+
+    Screens --> Gameplay["screen.GameScreen"]
+    Gameplay --> Entities["entity.*"]
+    Gameplay --> Items["item.* / entity.item.*"]
+    Gameplay --> Campaign["campaign.*"]
+    Gameplay --> Boss["boss.*"]
+    Gameplay --> Events["event.*"]
+
+    Events --> Currency["currency.*"]
+    Events --> Records["records.*"]
+    Services --> Shop["shop.*"]
+
+    Gameplay -. supporting packages .-> Level["level.*"]
+    Gameplay -. supporting packages .-> Audio["audio.*"]
+    Gameplay -. supporting packages .-> HUD["hud.*"]
+    Gameplay -. supporting packages .-> VFX["vfx.*"]
+    Services --> FileManager["engine.FileManager"]
+```
+
+This is a high-level view of package responsibilities. It does not mean that every class directly depends on every package shown. Individual dependencies are defined by the source code.
+
+## 4. Main Architecture Components
+
+### 4.1 `engine` — Application and shared services
+
+The `engine` package contains the classes that connect the application and its supporting systems.
+
+- **`Core`** starts the application, initializes shared services, manages screen navigation, starts Campaign runs, and coordinates reward settlement and records persistence.
+- **`Frame`** creates the application window and runs the selected screen.
+- **`DrawManager`** manages drawing and delegates interface and gameplay rendering to specialized renderer classes.
+- **`InputManager`** receives keyboard and mouse input and provides the current input state to the active screen.
+- **`GameState`** stores changing values for the current run, such as level, score, lives, and other stage state.
+- **`GameSettings`, `GameplayConfig`, and `ControlsConfig`** provide gameplay, difficulty, and control configuration values.
+- **`FileManager`** handles file-based data used by the application, including player asset saves and game resources.
+- **`Cooldown`** provides timing support for gameplay actions.
+- **`CustomLevelSession` and `LevelGameplayAdapter`** connect custom level data to the gameplay path.
+- **`CampaignRewards` and `RewardSettlementCoordinator`** connect Campaign reward events to player assets and the save process.
+
+### 4.2 `screen` — User interface and navigation
+
+The `screen` package contains the screens displayed to the player. Menu and selection screens include `TitleScreen`, `GameModeScreen`, `HangarMenuScreen`, and `ShipSelectionScreen`. `ShopScreen` displays shop products, while settings screens provide configuration options. `GameScreen` runs active gameplay. Result and record screens include `ScoreScreen`, `HighScoreScreen`, and `PlayerRecordsScreen`.
+
+`Destination` represents the navigation result returned by a screen. `Core` uses this result to decide which screen or activity should run next.
+
+`ShopScreen` forwards purchase requests to `ShopController`. Purchase validation is handled by the purchase logic and player asset classes rather than by the screen itself.
+
+### 4.3 `entity`, `item`, and `entity.item` — Game objects and item behavior
+
+The `entity` package contains the objects used in the game world. `Entity` is the base type for game objects. `Ship`, `EnemyShip`, `Boss`, `Bullet`, `BossBullet`, `Grenade`, `GrenadeFragment`, and `FallingObstacle` represent specific objects. `EnemyShipFormation`, `BonusEnemyManager`, `BulletPool`, `ShipType`, `EnemyType`, and `BulletType` support grouping, creation, or classification.
+
+`PlayerStatus` and its event/listener classes represent player status changes.
+
+The `item` package contains item coordination logic. `ItemManager`, `ItemDropper`, `ItemPickupReceiver`, `BuffManager`, and `ItemApplier` support item management, drops, pickup handling, and applying effects.
+
+The `entity.item` package contains concrete item implementations, such as `ShieldItem`, `Hyperfire`, `TwinCanon`, `ChameleonHull`, `ClusterGrenadeItem`, and `AnnihilatorItem`. Keeping item coordination separate from concrete item classes makes the roles of these packages easier to distinguish.
+
+### 4.4 `campaign` and `level` — Campaign progression and level data
+
+The `campaign` package contains Campaign-specific progression and configuration.
+
+- `CampaignManager` tracks Campaign progression.
+- `CampaignStageData` represents stage data.
+- `CampaignUpgrades` derives active permanent upgrade effects from player assets.
+- `DifficultyAdjustWhilePlaying` manages in-run difficulty adjustment.
+
+The `level` package represents level layouts and waves separately from screen implementation. `LevelDefinition` and `WaveDefinition` hold level and wave data. `EnemyCell` represents an enemy position/type entry. `LevelReader` and `LevelWriter` define read/write interfaces, while `JsonLevelReader` and `JsonLevelWriter` provide JSON implementations. `LevelJsonParser`, `LevelValidator`, `LevelImportPolicy`, and `LevelFormatException` support parsing, validation, import rules, and format errors.
+
+The custom-level session and adapter classes in `engine` connect level data to gameplay.
+
+### 4.5 `event` and `boss` — Gameplay notifications and boss behavior
+
+The `event` package provides the general gameplay event structure. `GameplayEvent` is the common event contract, `GameplayEventListener` defines a listener, and `GameplayEventPublisher` registers listeners and publishes events. Event types include `EnemyDefeatedEvent` and `LevelCompletedEvent`.
+
+The `boss` package contains boss-specific behavior. `BossManager` coordinates boss status, spawning, attacks, and boss events. `BossAttackSystem`, `BossAttackConfig`, `AttackPattern`, and `SpecialAttack` describe attack behavior. `BossEventManager`, `BossEvent`, and `BossEventListener` support boss-specific notifications. Boss status and spawn-related classes carry the data needed by the boss system.
+
+General gameplay events and boss-specific events serve separate purposes.
+
+### 4.6 `currency` and `shop` — Player assets and purchases
+
+The `currency` package manages Credits, permanent ownership, player asset snapshots, and reward calculation. The `shop` package defines products and connects the shop interface to purchase processing.
+
+Main classes include:
+
+- **`PlayerAssets`** — shared in-memory entry point for the player's Credits and permanent unlocks.
+- **`CurrencyBalance`** — stores the Credits balance and controls valid balance changes.
+- **`UnlockManager`** — stores permanently unlocked content IDs.
+- **`PlayerAssetsState`** — snapshot used to save and restore player asset data.
+- **`RewardSystem`** — calculates rewards and holds pending currency until settlement.
+- **`ShopProduct` and `ShopProducts`** — define and assemble products displayed in the shop.
+- **`ShopController`** — connects the shop screen to purchase logic and save operations.
+- **`PurchaseSystem` and `PurchaseResult`** — process purchase requests and represent their outcomes.
+- **`PermanentUpgrade`** — defines permanent Campaign upgrade types, levels, prices, and bonuses.
+- **`CampaignRewards`** — receives Campaign gameplay events and queues applicable rewards.
+- **`RewardSettlementCoordinator`** — transfers pending rewards to player assets and coordinates saving.
+
+The same `PlayerAssets` instance is used by shop purchases and Campaign reward handling. This keeps the player's balance and unlock state consistent.
+
+### 4.7 `records` — Run records and achievements
+
+The `records` package manages run sessions, records, achievements, and profile data.
+
+- `RunSession` identifies a play session.
+- `RunRecord` represents a completed run record.
+- `RecordsService` coordinates record and achievement operations.
+- `RunRecordRepository` defines the repository contract, and `InMemoryRunRecordRepository` provides an in-memory implementation.
+- `ProfileSnapshot` and `ProfileStore` represent and store profile data.
+- `Achievement` defines achievement types.
+- `RunRecordFormatter` formats run-record information for display.
+
+The records/profile data is stored separately from player asset data.
+
+### 4.8 `audio`, `hud`, and `vfx` — Presentation support
+
+The `audio` package handles audio configuration and playback. `AudioControls` applies audio settings, `AudioManager` exposes playback operations, and `AudioCache`, `AudioResource`, `AudioBus`, and `AudioMixer` support resource loading and audio playback.
+
+The `hud` package contains data and display helpers for the heads-up display. `AssetHudSnapshot` represents asset information used by the HUD, while `FloatingScoreHud` displays score feedback.
+
+The `vfx` package contains visual-effect and sprite helpers. `ParticleSystem` manages particles, `Particle` represents an individual particle, and `Starfield`, `ShipSprites`, `Icon`, and `RankBadge` support visual presentation.
+
+## 5. Main System Flows
+
+### 5.1 Application startup and screen navigation
+
+```mermaid
+flowchart TD
+    A["engine.Core.main()"] --> B["engine.Core.run()"]
+    B --> C["Configure application settings"]
+    C --> D["Create Frame and drawing/input services"]
+    D --> E["Create PlayerAssets and restore saved assets"]
+    E --> F["Initialize ShopController and Campaign reward handling"]
+    F --> G["Initialize RecordsService"]
+    G --> H["Screen navigation"]
+    H --> I["Title / Game Mode / Hangar / Shop / Settings"]
+    H --> J["Campaign gameplay and result screens"]
+    H --> K["High Scores / Player Records"]
+    I --> L["Application exit"]
+    J --> L
+    K --> L
+```
+
+### 5.2 Gameplay flow
+
+```mermaid
+flowchart TD
+    A["Core starts a Campaign run"] --> B["Create RunSession and GameState"]
+    B --> C["Create and run GameScreen for the stage"]
+    C --> D["Read input through InputManager"]
+    C --> E["Update ship, enemies, bullets, items, obstacles, and boss"]
+    C --> F["Process collisions and stage conditions"]
+    C --> G["Publish gameplay events"]
+    C --> H["Update score, player status, HUD, audio, and visual effects"]
+    D --> I["Stage completion / defeat / exit"]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J["Return to Core and show result screen"]
+```
+
+`GameScreen` coordinates the active gameplay. Entity, item, boss, event, audio, HUD, and visual-effect classes provide specialized behavior used during the gameplay flow.
+
+### 5.3 Level data flow
+
+```mermaid
+flowchart TD
+    A["JSON level data"] --> B["JsonLevelReader / LevelJsonParser"]
+    B --> C["LevelValidator and import policy"]
+    C --> D["LevelDefinition"]
+    D --> E["WaveDefinition"]
+    E --> F["CustomLevelSession / LevelGameplayAdapter"]
+    F --> G["Gameplay screen"]
+    G -. export path .-> H["JsonLevelWriter"]
+```
+
+`JsonLevelWriter` provides the corresponding export path. The reader/writer interfaces keep level data handling separate from the gameplay code that uses the definitions.
+
+### 5.4 Gameplay event and records flow
+
+```mermaid
+flowchart TD
+    A["Gameplay action"] --> B["GameplayEventPublisher"]
+    B --> C["EnemyDefeatedEvent"]
+    B --> D["LevelCompletedEvent"]
+    B --> E["Other published gameplay events"]
+    C --> F["Registered listeners"]
+    D --> F
+    E --> F
+    F --> G["CampaignRewards"]
+    F --> H["Other registered listeners"]
+    G --> I["Reward processing"]
+    H --> J["Records and other event-related processing"]
+```
+
+The event publisher distributes gameplay events to registered listeners. `CampaignRewards` uses relevant events to determine which rewards should be queued. Records-related components handle run and achievement data through the records service.
+
+### 5.5 Shop purchase flow
+
+```mermaid
+flowchart TD
+    A["ShopScreen"] --> B["ShopController"]
+    B --> C["Purchase processing"]
+    C --> D["Check product and purchase requirements"]
+    C --> E["Check ownership and available Credits"]
+    D --> F{"Purchase accepted?"}
+    E --> F
+    F -- No --> G["Return purchase result"]
+    F -- Yes --> H["Update PlayerAssets"]
+    H --> I["ShopController requests save"]
+    I --> J["FileManager"]
+    J --> K["player_assets.properties"]
+```
+
+The shop screen forwards the selected product request. Purchase processing and player asset updates are handled by the relevant logic classes.
+
+A successful in-memory purchase and a successful disk save are separate outcomes. If saving fails after the purchase updates memory, the latest state can be saved again without processing the purchase a second time.
+
+### 5.6 Campaign reward and settlement flow
+
+```mermaid
+flowchart TD
+    A["EnemyDefeatedEvent / LevelCompletedEvent"] --> B["CampaignRewards"]
+    B --> C["RewardSystem"]
+    C --> D["Pending reward amount"]
+    D --> E["RewardSettlementCoordinator"]
+    E --> F["Transfer pending reward to PlayerAssets"]
+    F --> G["PlayerAssets snapshot"]
+    G --> H["FileManager"]
+    H --> I["player_assets.properties"]
+```
+
+`RewardSystem` calculates and accumulates pending currency. `CampaignRewards` connects Campaign events to reward calculation and prevents duplicate defeat events from being rewarded within a run. `RewardSettlementCoordinator` transfers the pending amount and coordinates saving.
+
+A save retry saves the latest player asset snapshot without transferring the same reward again.
+
+### 5.7 Records and profile persistence
+
+```mermaid
+flowchart TD
+    A["Gameplay / completed run"] --> B["RecordsService"]
+    B --> C["RunSession / RunRecord"]
+    B --> D["Achievement checks"]
+    C --> E["ProfileSnapshot"]
+    D --> E
+    E --> F["ProfileStore"]
+    F --> G["records-achievements.properties"]
+```
+
+The records/profile path is separate from the player asset path. Run records and achievement/profile data are not part of the Credits save file.
+
+## 6. Persistence and Data Boundaries
+
+Player asset data is stored in `player_assets.properties`. It contains the balance, unlocked content IDs, and item-quantity data retained by the save format.
+
+Records and achievement/profile data use a separate persistence path through `ProfileStore` and `records-achievements.properties`.
+
+The project has two related but distinct item areas:
+
+- `item` contains item management, drops, pickup handling, and buff application.
+- `entity.item` contains concrete item implementations.
+
+The `itemQuantities` field in the player asset save format is retained data. It should not be described as a complete inventory service.
+
+Older Endless-related files are kept under `archive/endless/` and are not part of the active `src` architecture described here.
+
+## 7. Important Architecture Rules
+
+1. **Core coordinates the application.** It initializes shared services and manages screen navigation.
+2. **Frame runs screens.** Screen classes implement their own interface or gameplay behavior.
+3. **GameScreen coordinates gameplay.** Entity, item, boss, event, audio, HUD, and VFX classes provide specialized responsibilities.
+4. **General gameplay events and boss events are separate.** The general `event` publisher handles gameplay events, while boss event classes handle boss-specific notifications.
+5. **Screens forward requests to service/controller classes.** For example, `ShopScreen` forwards purchase requests to `ShopController`.
+6. **The same PlayerAssets instance is shared.** Shop purchases and Campaign rewards update the same in-memory player asset state.
+7. **A save retry must not repeat a transaction.** Retrying persistence saves the latest snapshot without repeating a purchase or reward transfer.
+8. **Player asset data and records data are separate.** `player_assets.properties` and `records-achievements.properties` serve different purposes.
+9. **Active source and archived code are separate.** Files under `archive/` are not presented as active `src/` implementation.
+10. **Item management and concrete item classes have separate roles.** `item` and `entity.item` should not be merged into one package description.
+
+## 8. Source Areas Covered
+
+- `src/engine/` — application startup, frame, drawing, input, game state, settings/configuration, file handling, custom-level support, and reward settlement.
+- `src/screen/` — screen base class, gameplay screen, menus, settings, shop, hangar, and result/record screens.
+- `src/entity/` and `src/entity/item/` — game entities, player status, enemy formation, bullets, obstacles, and concrete item classes.
+- `src/item/` — item management, drops, pickup handling, and buff application.
+- `src/campaign/` and `src/level/` — Campaign progression, upgrades, difficulty adjustment, level/wave models, JSON reader/writer, and validation.
+- `src/event/` and `src/boss/` — gameplay event publication, event types/listeners, boss management, attacks, and boss events.
+- `src/currency/` and `src/shop/` — player assets, balance, unlocks, purchase/reward logic, shop products, and shop controller.
+- `src/records/` — run sessions, records, achievements, profile store, and records service.
+- `src/audio/`, `src/hud/`, and `src/vfx/` — audio playback, HUD data/display, and visual-effect helpers.
+
+This document summarizes the architecture and main responsibilities. Exact method signatures and detailed behavior are defined by the corresponding Java source files.
