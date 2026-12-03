@@ -5,7 +5,7 @@ Welcome to the Invaders-SDP-24592 wiki!
 
 - [Nov 30 — Playtest Issues & Pull Requests](</ogaji/Invaders-SDP-24592/wiki/11.30%E2%80%93-Playtest-Issues-&-Pull-Requests(Writer:-Byambakhishig-Anuskhishig)>)
 - [Nov 28 — Self-directed Task Assignment & Reviewer Rotation](</ogaji/Invaders-SDP-24592/wiki/11.28%E2%80%93-Self%E2%80%90directed-Task-Assignment-&-Reviewer-Rotation(Writer:-Byambakhishig-Anukhishig)>)
-- [Nov 24 — Workflow Retrospective & Merge Strategy](</ogaji/Invaders-SDP-24592/wiki/11.24%E2%80%93-Workflow-Retrospective-&-Merge-Strategy(Writer:-Byambakhishig-Anukhishig-)>)
+- [Nov 24 — Workflow Retrospective & Merge Strategy](</ogaji/Invaders-SDP-24592/wiki/11.24%E2%80%93-Workflow-Retrospective-&-Merge-Strategy(Writer:Byambakhishig-Anukhishig-)>)
 - [Nov 21 — Jira Backlog & New Sprint](</ogaji/Invaders-SDP-24592/wiki/11.21%E2%80%93-Jira-Backlog-&-New-Sprint(Writer:Byambakhishig-Anukhishig)>)
 - [Nov 19 — R1 Scope & Architecture Documentation](</ogaji/Invaders-SDP-24592/wiki/11.19-%E2%80%93-R1-Scope-&-Architecture-Documentation(Writer:Byambakhishig-Anukhishig)>)
 - [Nov 17 — Currency System Development Progress and Change History](</ogaji/Invaders-SDP-24592/wiki/Currency-System-Development-Progress-and-Change-History(26%E2%80%9011%E2%80%9017-,-Writer:-Byambakhishig-Anukhishig)>)
