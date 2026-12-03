@@ -32,6 +32,6 @@ Welcome to the Invaders-SDP-24592 wiki!
 
 ## Guides and Reference
 
-- [[v0.4.0-rc1 Launcher Setup and Playtest Guide(Writer: Yeo minkyung)]]
+- [[v0.4.0‐rc1 Launcher Setup and Playtest Guide(Writer: Yeo minkyung)]]
 - [Currency System — Feature-by-Feature Usage and Execution Guide](</ogaji/Invaders-SDP-24592/wiki/Currency-System-Feature%E2%80%90by%E2%80%90Feature-Usage-and-Execution-Guide-(26%E2%80%9011%E2%80%9014,-Writer:-Yeo-minkyung)>)
 - [Project Issues & Action Items](</ogaji/Invaders-SDP-24592/wiki/Project-Issues-&-Action-Items-(26%E2%80%9010%E2%80%9020,-Writer:-Yeo-minkyung)>)
