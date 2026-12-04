@@ -25,7 +25,7 @@ Welcome to the Invaders-SDP-24592 wiki!
 ## Code Architecture and Implementation
 
 ### Currency System
-
+- [4# — Architecture and Core Code Documentation (Dec 5)](</ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)>)
 - [3# — Architecture and Core Code Documentation (Nov 29)](</ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9029,-Writer:-Yeo-minkyung)>)
 - [2# — Architecture and Core Code Documentation (Nov 22)](</ogaji/Invaders-SDP-24592/wiki/2%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9022,-Writer:-Byambakhishig-Khishigjin)>)
 - [1# — Architecture and Core Code Documentation (Nov 16)](</ogaji/Invaders-SDP-24592/wiki/1%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9016,-Writer:-Byambakhishig-Khishigjin)>)
