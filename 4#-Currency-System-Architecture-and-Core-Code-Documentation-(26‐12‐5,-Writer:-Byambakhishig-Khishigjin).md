@@ -17,7 +17,7 @@ Three evidence types are kept separate:
 
 - **Source inspection:** relationships and behavior described from code at the pinned V3 revision. The relevant files are linked beside each diagram and in the [source map](#12-revision-pinned-source-map).
 - **Automated checks:** test and release-check results reported by the merged pull requests and the release workflow. This document does not claim to have run those commands independently.
-- **Manual playtest:** a submitted v0.5.1 macOS Intel report is available in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) (see §9.3). It records the completed scope for that report, not every tester's focus area or every release-acceptance case.
+- **Manual playtest:** all three assigned v0.5.1 reports are available in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) (see §9.3). Each report records only its tester's environment and completed scope; the untested Campaign / boss / last-life-speed and pause cases, plus overall release acceptance, remain open.
 
 The V3 code baseline is the release tag `v0.5.1`, pointing to `b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a`. The preceding Stage 8 / skin work is in [`e5c1eaa97e545c701f6cfdc8ad338517a0f5e615`](https://github.com/ogaji/Invaders-SDP-24592/commit/e5c1eaa97e545c701f6cfdc8ad338517a0f5e615), authored by HyunseungJe and co-authored by tuugy-rvn on 4 December 2026. The pause-menu work is in [`b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a`](https://github.com/ogaji/Invaders-SDP-24592/commit/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a), authored by tuugy-rvn on 4 December 2026 at 23:00 KST. The V3 release was published on 4 December 2026.
 
@@ -576,18 +576,15 @@ The merged [PR #61](https://github.com/ogaji/Invaders-SDP-24592/pull/61) reports
 
 These are project-reported automated and release checks. They are not represented here as commands personally run by the V3 document writer.
 
-### 9.3 Manual playtest — submitted v0.5.1 report
+### 9.3 Manual playtest — submitted v0.5.1 reports
 
-The shared [Issue #63 — playtest and release acceptance](https://github.com/ogaji/Invaders-SDP-24592/issues/63) contains the submitted v0.5.1 macOS Intel playtest report. The report records:
+[Issue #63 — playtest and release acceptance](https://github.com/ogaji/Invaders-SDP-24592/issues/63) contains all three assigned v0.5.1 reports:
 
-- Environment: macOS Intel; game package v0.5.1; test date 5 December 2026.
-- Common checks 1–7: Pass.
-- Assigned Shop / Consumables / Shared Skins / Skin Gameplay Stats / Saved Data checks: Pass.
-- Assigned pause-menu checks P1 (Pause and Resume) and P4 (Give Up and saved-data handling): Pass.
-- No bugs were reported in the completed test scope.
+- **Khishigjin — macOS Intel:** common checks 1–7 passed; assigned Shop, Consumables, Shared Skins, Skin Gameplay Stats and Saved Data checks passed; pause cases P1 and P4 passed.
+- **Minkyung — Windows x64 follow-up:** native installation and startup, existing-launcher update, offline launch, save persistence, one-time v0.3.0 launcher replacement, and pause cases P1, P3 and P5 passed. No bugs were reported in those tested cases.
+- **Anukhishig — macOS Intel:** common checks 1–7 passed. Campaign / Stage 8 progression, boss rewards, SCRUM-49 last-life bullet-speed behavior, and pause cases P1, P2 and P6 were explicitly reported as **Not tested**.
 
-This evidence covers only the cases included in that submitted report. It does not mean every tester's focus coverage, all pause cases P1–P6, or project-wide release acceptance is complete. Issue #63 remains the shared location for the other owners' results, reviewed gaps and the final release decision.
-
+All three reports are submitted, but the untested focus cases and overall release acceptance remain open. The reports must be interpreted only within each tester's stated environment, version and scope. PM / Dev Lead review and the final release decision are still pending; this document does not claim project-wide QA completion or approval for v1.0.0.
 ## 10. Responsibilities and component interactions
 
 | Component | Responsibility in V3 | Important interaction |
@@ -638,4 +635,3 @@ This file is the revised content for the existing [GitHub Wiki — 4# V3 Archite
 - The Wiki Home should link to the current V3 overview, startup/update flow, combat/items, rewards/saves, and pause/settings/Give Up sections; it should also distinguish current guides from dated historical records.
 - After updating the published page, open its GitHub-rendered view and verify the overview and all focused Mermaid diagrams, link targets, labels and source references. A local Markdown check cannot certify GitHub's rendered result.
 - Keep manual playtest evidence in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63); the v0.5.1 report is already posted there. Follow the live issue and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for remaining acceptance work.
-
