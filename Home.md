@@ -1,4 +1,11 @@
 Welcome to the Invaders-SDP-24592 wiki!
+
+## Current Guides — v0.5.1
+
+- [v0.5.1 Player Guide](</ogaji/Invaders-SDP-24592/wiki/v0.5.1-Player-Guide(Writer:-Yeo-minkyung)>) — Campaign controls, items, pause and Give Up, Stage 8, achievements, and skins.
+- [v0.5.1 Launcher Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/LAUNCHER.md) — Installation, updates, and saved progress.
+- [v0.5.1 Release and Downloads](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1)
+
 ## Development Progress and Change Log
 
 ### November
@@ -32,6 +39,6 @@ Welcome to the Invaders-SDP-24592 wiki!
 
 ## Guides and Reference
 
-- [v0.4.0-rc1 Launcher Setup and Playtest Guide](</ogaji/Invaders-SDP-24592/wiki/v0.4.0-rc1-Launcher-Setup-and-Playtest-Guide(Writer:-Yeo-minkyung)>)
+- [v0.4.0-rc1 Launcher Setup and Playtest Guide (historical)](</ogaji/Invaders-SDP-24592/wiki/v0.4.0-rc1-Launcher-Setup-and-Playtest-Guide(Writer:-Yeo-minkyung)>)
 - [Currency System — Feature-by-Feature Usage and Execution Guide](</ogaji/Invaders-SDP-24592/wiki/Currency-System-Feature%E2%80%90by%E2%80%90Feature-Usage-and-Execution-Guide-(26%E2%80%9011%E2%80%9014,-Writer:-Yeo-minkyung)>)
 - [Project Issues & Action Items](</ogaji/Invaders-SDP-24592/wiki/Project-Issues-&-Action-Items-(26%E2%80%9010%E2%80%9020,-Writer:-Yeo-minkyung)>)
