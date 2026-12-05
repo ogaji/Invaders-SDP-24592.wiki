@@ -14,10 +14,27 @@ This Wiki brings together the current v0.5.1 guides, architecture documentation,
 - [v0.5.1 Launcher Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/LAUNCHER.md) — installation, launcher self-updates, game updates, and saved progress.
 - [Build and testing instructions](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/BUILDING.md) — JDK setup, IntelliJ, Gradle tasks, automated checks, and packaging.
 
+### Second-half improvements
+
+The second-half HanCode work expanded the currency system and connected it to Campaign progression, rewards, saved player data, and the launcher:
+
+- **Campaign and rewards:** added the eligible Stage 8 boss branch, the first-defeat `Final Boss Down` achievement, and the Dreadnought reward.
+- **Shop, items, and skins:** expanded Credit and consumable handling; introduced shared skin ownership with a separate equipped skin for each compatible ship.
+- **Persistence:** saved per-ship skin selections and retained compatibility with older asset-save files; added a visible retry path for failed Hangar saves.
+- **Pause and settings:** added Campaign pause, Resume, shared Audio / Controls settings, pause-safe timers, and Give Up settlement that abandons the run rather than completing it.
+- **Distribution:** added the bootstrap-managed launcher self-update and verified fallback layer ahead of the existing game-update flow.
+
+The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) documents these changes against the v0.5.1 source commit.
 
 ### Playtest and release acceptance
 
-The published release and current acceptance baseline is **v0.5.1**. [GitHub Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) remains the shared playtest and release-acceptance record. [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) is **In Progress** with test reports submitted. Submitted individual reports document their own tested scope; they do not by themselves constitute project-wide release approval. Follow the live issue and Jira card for remaining coverage, gaps, and the final release decision. No v1.0.0 release is announced here.
+The published release and current acceptance baseline is **v0.5.1**. All three assigned testers have now submitted reports in [GitHub Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63), but overall release acceptance is still open (**Issue #63: Todo; [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56): In Progress**).
+
+- **Khishigjin (macOS Intel):** common checks 1–7, assigned shop / consumables / shared-skin / save checks, and pause cases P1 and P4 passed.
+- **Minkyung (Windows x64):** native install and startup, existing-launcher update, offline launch, save persistence, the one-time v0.3.0 launcher replacement, and pause cases P1, P3 and P5 passed.
+- **Anukhishig (macOS Intel):** common checks 1–7 passed. Campaign / Stage 8 progression, boss rewards, SCRUM-49 last-life bullet-speed behavior, and pause cases P1, P2 and P6 were reported **Not tested**.
+
+The remaining work is the untested Campaign / boss / last-life-speed and pause coverage, mapping any reused evidence to its tester and version, and PM / Dev Lead review with a recorded release decision. Individual reports are evidence for their stated scope, not project-wide approval. No v1.0.0 release is announced here.
 
 ## Current architecture — v0.5.1
 
