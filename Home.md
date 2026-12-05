@@ -1,6 +1,9 @@
 Welcome to the Invaders-SDP-24592 wiki!
 
 ## Current Guides — v0.5.1
+### v0.5.1 Playtest
+
+For the stable v0.5.1 release, **Include pre-releases** can stay off. Record the actual launcher and game versions you used. Follow the v0.5.1 checklist, including the pause-menu checks, and post your results in [GitHub issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63). See [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for tracking. Keep existing v0.5.0 reports labeled with their original tested versions and post v0.5.1 results as a follow-up.
 
 - [v0.5.1 Player Guide](</ogaji/Invaders-SDP-24592/wiki/v0.5.1-Player-Guide(Writer:-Yeo-minkyung)>) — Campaign controls, items, pause and Give Up, Stage 8, achievements, and skins.
 - [v0.5.1 Launcher Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/LAUNCHER.md) — Installation, updates, and saved progress.
