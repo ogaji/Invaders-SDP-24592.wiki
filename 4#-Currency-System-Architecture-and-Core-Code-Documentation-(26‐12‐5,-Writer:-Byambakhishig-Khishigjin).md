@@ -195,7 +195,7 @@ sequenceDiagram
                 Frame->>Screen: Run current screen
                 Screen-->>Frame: Return next destination on exit
                 Frame-->>Core: Continue destination routing
-                break Selected launcher started
+                Note over Bootstrap,Cache: Candidate accepted; stop trying further launcher candidates
             else Startup not acknowledged or timed out
                 Bootstrap->>Cache: Reject failed candidate hash
                 Note over Bootstrap,Cache: Stop the failed child and try the next verified candidate
@@ -347,7 +347,7 @@ flowchart TD
     CR -->|settles accrued reward| RW
     RW -->|Credit update| PA
     SHOP -->|purchase or achievement unlock| PA
-    PA -->|snapshot()| SNAP
+    PA -->|"snapshot()"| SNAP
     SNAP -->|save / load asset properties| FM
     E -.->|defeat classification and achievement| RS
     RS -->|profile snapshot| PS
@@ -400,9 +400,9 @@ classDiagram
       +getPrice()
     }
     class HangarScreen {
-      +update()
-      +draw()
-      +equipPreviewedSkin()
+      #update()
+      #draw()
+      -equipPreviewedSkin()
     }
     class ShopController {
       +purchase(productId)
@@ -456,8 +456,8 @@ flowchart TD
     CONFIRM{Confirm Give Up?}
     CANCEL[Cancel confirmation]
     END[GameScreen.giveUpCampaign]
+    SAVE[Core.resolveAssetSaves(false)]
     CORE[Core.finishCampaignRun]
-    ASSET[Resolve pending asset saves]
     ABANDON[RecordsService.abandonRun]
     TITLE[Destination.TITLE]
 
@@ -466,6 +466,7 @@ flowchart TD
     CHECK -->|no| PLAY[Continue normal gameplay]
     PAUSE -->|opens| MENU
     MENU --> RESUME
+    RESUME -->|returns to the active stage| GAMEPLAY[Active Campaign gameplay]
     MENU --> SETTINGS
     SETTINGS --> AUDIO
     SETTINGS --> CONTROLS
@@ -477,8 +478,8 @@ flowchart TD
     CONFIRM -->|No| CANCEL
     CANCEL -->|returns to paused root menu; run remains paused| MENU
     CONFIRM -->|Yes| END
-    END -->|stage result marked givenUp| CORE
-    CORE -->|settle saves before leaving stage| ASSET
+    END -->|stage result marked givenUp| SAVE
+    SAVE -->|resolve pending asset writes first| CORE
     CORE -->|abandon, not complete| ABANDON
     ABANDON --> TITLE
 ```
@@ -491,7 +492,7 @@ When pause begins, `GameScreen` records millisecond and nanosecond timestamps, s
 
 ### 7.3 Give Up settlement semantics
 
-Cancel closes the confirmation view and returns to the paused root menu; the same Campaign stage remains paused. The player must select **Resume** to continue that stage. Confirming Give Up sets the stage result's `givenUp` flag, ends the stage loop and stops BGM. `Core` then resolves pending asset saves. `finishCampaignRun()` checks `givenUp` before the normal completed-run path: it calls `RecordsService.abandonRun(runId)` and returns `Destination.TITLE`. This bypasses `completeRun()` and the ScoreScreen route. The Give Up path therefore does not convert the remaining lives into a completion bonus; only the earned Credit and consumed-item settlement already associated with the stage is retained.
+Cancel closes the confirmation view and returns to the paused root menu; the same Campaign stage remains paused. The player must select **Resume** to continue that stage. Confirming Give Up sets the stage result's `givenUp` flag, ends the stage loop and stops BGM. Before finalizing the run, `Core` calls `resolveAssetSaves(false)` to settle pending asset writes. It then calls `finishCampaignRun()`, which checks `givenUp` before the normal completed-run path, calls `RecordsService.abandonRun(runId)` and returns `Destination.TITLE`. This bypasses `completeRun()` and the ScoreScreen route. The Give Up path therefore does not convert the remaining lives into a completion bonus; only the earned Credit and consumed-item settlement already associated with the stage is retained.
 
 ### 7.4 Focused class relationships
 
@@ -534,7 +535,8 @@ classDiagram
       +shiftTimers(deltaMillis)
     }
     class Core {
-      +finishCampaignRun(result, runSession, records, showScoreScreen)
+      -playCampaign()
+      ~finishCampaignRun(result, runSession, records, showScoreScreen)
     }
     class RecordsService {
       +abandonRun(runId)
@@ -636,3 +638,4 @@ This file is the revised content for the existing [GitHub Wiki — 4# V3 Archite
 - The Wiki Home should link to the current V3 overview, startup/update flow, combat/items, rewards/saves, and pause/settings/Give Up sections; it should also distinguish current guides from dated historical records.
 - After updating the published page, open its GitHub-rendered view and verify the overview and all focused Mermaid diagrams, link targets, labels and source references. A local Markdown check cannot certify GitHub's rendered result.
 - Keep manual playtest evidence in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63); the v0.5.1 report is already posted there. Follow the live issue and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for remaining acceptance work.
+
