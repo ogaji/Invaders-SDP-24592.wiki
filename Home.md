@@ -28,7 +28,7 @@ The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/
 
 ### Playtest and release acceptance
 
-The published release and current acceptance baseline is **v0.5.1**. All three assigned testers have now submitted reports in [GitHub Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63), but overall release acceptance is still open (**Issue #63: Todo; [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56): In Progress**).
+The published release and current acceptance baseline is **v0.5.1**. All three assigned testers have now submitted reports in [GitHub Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63), but overall release acceptance is still open (**Issue #63: Open / acceptance pending; [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56): In Progress**).
 
 - **Khishigjin (macOS Intel):** common checks 1–7, assigned shop / consumables / shared-skin / save checks, and pause cases P1 and P4 passed.
 - **Minkyung (Windows x64):** native install and startup, existing-launcher update, offline launch, save persistence, the one-time v0.3.0 launcher replacement, and pause cases P1, P3 and P5 passed.
