@@ -1,4 +1,4 @@
-# V3 · Space Invaders System Architecture
+# V3 — Currency System Architecture and Core Code Documentation
 
 **Snapshot date:** 5 December 2026  
 **Writer:** Khishigjin  
@@ -17,7 +17,7 @@ Three evidence types are kept separate:
 
 - **Source inspection:** relationships and behavior described from code at the pinned V3 revision. The relevant files are linked beside each diagram and in the [source map](#12-revision-pinned-source-map).
 - **Automated checks:** test and release-check results reported by the merged pull requests and the release workflow. This document does not claim to have run those commands independently.
-- **Manual playtest:** observed results reported by Khishigjin in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63). These results cover Khishigjin's assigned macOS Intel test scope, not every tester's focus area or every release-acceptance case.
+- **Manual playtest:** a submitted v0.5.1 macOS Intel report is available in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) (see §9.3). It records the completed scope for that report, not every tester's focus area or every release-acceptance case.
 
 The V3 code baseline is the release tag `v0.5.1`, pointing to `b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a`. The preceding Stage 8 / skin work is in [`e5c1eaa97e545c701f6cfdc8ad338517a0f5e615`](https://github.com/ogaji/Invaders-SDP-24592/commit/e5c1eaa97e545c701f6cfdc8ad338517a0f5e615), authored by HyunseungJe and co-authored by tuugy-rvn on 4 December 2026. The pause-menu work is in [`b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a`](https://github.com/ogaji/Invaders-SDP-24592/commit/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a), authored by tuugy-rvn on 4 December 2026 at 23:00 KST. The V3 release was published on 4 December 2026.
 
@@ -25,7 +25,7 @@ The V3 code baseline is the release tag `v0.5.1`, pointing to `b7423cd4ea518921f
 
 | Area | V2 baseline (29 Nov) | V3 baseline (v0.5.1) | Architectural effect |
 |---|---|---|---|
-| Launcher and game startup | Separate launcher JVM checks releases, downloads/verifies a distribution ZIP, installs versioned game JARs, then starts `Core.main()` in a child JVM. | The documented launcher separation remains the model. The v0.5.1 release now ships native Windows x64, macOS Apple Silicon, macOS Intel and Linux x64 launcher packages with Java 17 included. First online launch installs the game. | Distribution is easier to start on supported desktop platforms; the game still starts as a separate process. The release notes, rather than the two game-feature commits, are the evidence for package contents and smoke checks. |
+| Launcher bootstrap, self-update and game startup | V2 documents a separate launcher process that checks for game releases, installs versioned game JARs and starts `Core` in a child JVM. It does not include the later bootstrap-managed launcher-payload cache and self-update/recovery layer. | Since the V2 baseline, the native-package entry point is `launcher.Bootstrap`. New `LauncherCache`, `LauncherProcess` and `StartupContext` components select and verify launcher payload candidates, check for a newer payload online, start the selected `launcher.Launcher` process, wait for startup acknowledgement and try a verified fallback if startup fails. The running launcher payload then performs game updates and starts `Core` in a separate JVM. The release also ships native Windows x64, macOS Apple Silicon, macOS Intel and Linux x64 packages with Java 17 included. | V3 adds a recoverable launcher self-update layer ahead of the already-existing launcher-to-game process boundary. Launcher-payload recovery and game-version updating are separate flows; the native package provides the stable bootstrap entry point. |
 | Campaign progression | Regular Campaign stages are created through `Core` and `GameScreen`. | A previously completed Campaign can branch from the final regular stage to a hidden Stage 8 boss when the player clears that stage with at least two lives. | `Core` now uses persisted prior-clear state and remaining lives to decide whether to create the bonus stage. |
 | Boss and rewards | Boss defeats feed reward and record paths. | Stage 8 has a distinct boss type and a 15-Credit reward mapping. Its first defeat unlocks the `Final Boss Down` achievement and the Dreadnought skin. | The Stage 8 boss is represented distinctly in defeat classification and can trigger a one-time achievement reward. |
 | Skins and assets | `PlayerAssets` holds Credits, unlocked content and item quantities. | Skin themes declare compatible hulls and unlock sources. `PlayerAssets` also stores an equipped skin per ship; the immutable asset snapshot and save format include this map. | The theme can be owned once while each compatible ship keeps its own equipped selection. |
@@ -34,73 +34,107 @@ The V3 code baseline is the release tag `v0.5.1`, pointing to `b7423cd4ea518921f
 | Campaign pause | No in-game Campaign pause menu in the V2 snapshot. | `Esc` opens Resume / Settings / Give Up during an active Campaign stage. Audio and Controls settings are available; Gameplay difficulty is not exposed mid-run. | A new `PauseMenu` coordinates menu navigation while `GameScreen` owns the paused game state. |
 | Timing and Give Up | Active Campaign stage is the normal run lifecycle. | Pause freezes world updates, BGM, active-play duration and timed effects. Give Up abandons the active run, settles asset changes, skips ScoreScreen and returns to Title. | Run time and in-world timers do not progress during pause; Give Up is treated as abandonment rather than a completed run. |
 
-**Launcher comparison note.** V2 already documents the launcher/game process boundary and the Java launcher update/install sequence. The V3 release page verifies the new native package matrix and release checks. The two feature commits highlighted here change game source and tests, not the launcher Java source tree; therefore V3 does not claim that the launcher architecture itself was rewritten. See [V2's launcher flow](https://github.com/ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9011%E2%80%9029%2C-Writer%3A-Yeo-minkyung%29#3-main-execution-flows) and the [v0.5.1 release instructions](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1).
+**Launcher comparison note.** The separate launcher/game process boundary is not new: V2 already documents the launcher payload starting the game in a separate JVM. The change since the pinned V2 commit is the bootstrap layer that updates and recovers the launcher payload itself. At v0.5.1, `launcher.Bootstrap` is the native-package JAR entry point. It assembles current, previous and bundled candidates from `LauncherCache`, checks for a newer launcher release when online, downloads and SHA-256-verifies a newer payload, creates a `StartupContext`, and starts the selected `launcher.Launcher` payload through `LauncherProcess`. The bootstrap waits for startup acknowledgement; if a candidate fails, it is rejected and the next verified candidate is tried. After the payload starts, its existing `Launcher` / `Updater` / `Installation` / `GameRunner` path handles game-version updates and starts `Core` in a separate JVM. The v0.5.1 release also adds the native package matrix. See the pinned sources in §4 and §12, plus [V2's historical launcher flow](https://github.com/ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9029,-Writer:-Yeo-minkyung)#3-main-execution-flows).
 
 ## 3. V3 overview code map
 
 The map retains the V2 component boundaries and adds the Stage 8 / skin reward branch and Campaign pause controls. Edge labels state whether a relation is a call, event, data transfer or process launch.
 
 ```mermaid
-flowchart TD
-    subgraph DIST[Distribution and bootstrap]
-        L[Launcher]
-        U[Updater]
-        I[Installation]
-        R[GameRunner]
-        L -->|calls / checks releases| U
-        U -->|download and verify package| I
-        L -->|launch request| R
+flowchart TB
+    subgraph BOOT[Native package and launcher self-update]
+        PKG[Native package with bundled runtime]
+        BOOTSTRAP[Bootstrap stable entry point]
+        CACHE[LauncherCache current / previous / bundled candidates]
+        RELEASE[Latest launcher release metadata]
+        VERIFY[Download and SHA-256 verify payload]
+        CONTEXT[StartupContext handoff]
+        PROCESS[LauncherProcess]
+        PAYLOAD[Selected launcher payload: launcher.Launcher]
+        PKG --> BOOTSTRAP
+        BOOTSTRAP -->|loads verified candidates| CACHE
+        BOOTSTRAP -.->|online check| RELEASE
+        RELEASE -->|newer payload| VERIFY
+        VERIFY -->|verified launcher JAR| CACHE
+        BOOTSTRAP -->|creates startup handoff| CONTEXT
+        BOOTSTRAP -->|starts candidate| PROCESS
+        PROCESS -->|child launcher process| PAYLOAD
+        PAYLOAD -->|startup acknowledgement| CONTEXT
+        PROCESS -.->|startup not acknowledged| BOOTSTRAP
+        BOOTSTRAP -->|records rejected payload hash| CACHE
     end
 
-    R -->|starts child JVM| C[Core main and run]
+    subgraph LAUNCH[Game update and launch]
+        UPDATER[Game Updater]
+        INSTALL[Installation]
+        RUNNER[GameRunner]
+        C[Core main and run]
+        PAYLOAD -->|checks game release| UPDATER
+        UPDATER -->|downloads / verifies / installs| INSTALL
+        PAYLOAD -->|launch request| RUNNER
+        RUNNER -->|starts separate game JVM| C
+    end
 
     subgraph GAME[Game process]
-        C -->|routes destinations| F[Frame and Screen]
-        F --> G[GameScreen]
-        F --> S[ShopScreen]
-        F --> H[HangarScreen]
-        G -->|owns Campaign stage state| PM[PauseMenu]
-        PM -->|renders through| DM[DrawManager and SettingsRenderer]
-        G -->|updates world| COMBAT[Ship, enemy formations and BossManager]
-        COMBAT -->|item pickup calls| IM[ItemManager]
-        IM -->|pickup callback| IA[ItemApplier]
-        IA -->|timed effects| BM[BuffManager]
-        G -->|publishes defeat events| EP[GameplayEventPublisher]
-        EP -.->|event subscription| CR[CampaignRewards]
-        EP -.->|event subscription| RS[RecordsService]
-        G -->|direct drop handling| ID[ItemDropper]
+        F[Frame and Screen]
+        G[GameScreen]
+        S[ShopScreen]
+        H[HangarScreen]
+        PM[PauseMenu]
+        DM[DrawManager and SettingsRenderer]
+        COMBAT[Ship, enemy formations and BossManager]
+        IM[ItemManager]
+        IA[ItemApplier]
+        BM[BuffManager]
+        EP[GameplayEventPublisher]
+        ID[ItemDropper]
+        SC[ShopController]
+        PS[PurchaseSystem]
+        C -->|routes destinations| F
+        F --> G
+        F --> S
+        F --> H
+        G -->|owns Campaign stage state| PM
+        PM -->|renders through| DM
+        G -->|updates world| COMBAT
+        COMBAT -->|pickup handling| IM
+        IM -->|pickup callback| IA
+        IA -->|timed effects| BM
+        G -.->|publishes defeat events| EP
+        G -->|drop handling| ID
         ID -->|creates field items| IM
-        S -->|purchase request| SC[ShopController]
-        SC -->|validates products| PS[PurchaseSystem]
-        H -->|equip and save request| SC
+        S -->|purchase request| SC
+        H -->|equip / save request| SC
+        SC -->|validates products| PS
     end
 
-    subgraph ASSETS[Assets and persistence]
+    subgraph DATA[Rewards, records and persistence]
+        CR[CampaignRewards]
         RW[RewardSystem]
         PA[PlayerAssets]
         PAS[PlayerAssetsState]
         FM[FileManager]
-        PS -->|purchase / unlock calls| PA
-        CR -->|settles Credits| RW
+        RS[RecordsService]
+        PR[ProfileStore]
+        EP -.->|event subscription| CR
+        EP -.->|event subscription| RS
+        CR -->|Credit settlement| RW
         RW -->|reward data| PA
+        PS -->|purchase / unlock| PA
         SC -->|save snapshot| PAS
         PA -->|creates snapshot| PAS
-        PAS -->|serialized asset data| FM
+        PAS -->|asset data| FM
         FM -->|restored asset data| PA
-    end
-
-    subgraph RECORDS[Records and achievements]
-        PR[ProfileStore]
         RS -->|profile snapshot| PR
-        RS -->|first Stage 8 boss achievement callback| SC
+        RS -->|first Stage 8 boss reward callback| SC
     end
 
     DM -->|draw calls| HUD[GameplayHudRenderer and HUD]
 ```
 
-**How to read it.** Solid arrows labelled `calls`, `routes`, `launch`, `save`, or `draw` represent control or data operations. Dashed arrows represent published events/subscriptions. `Core` is the in-game composition point; it creates shared services and routes screen destinations. `FileManager` persists player assets, while `ProfileStore` persists records and achievements: these are separate storage responsibilities, as in V2.
+**How to read it.** The upper distribution path separates two update layers. `Bootstrap` is the stable entry point and manages launcher-payload candidates, checksum verification, startup handoff and fallback. The selected `launcher.Launcher` payload then performs the existing game-version update/install flow and starts `Core` in a separate JVM. Solid arrows labelled `calls`, `routes`, `launch`, `save`, or `draw` represent control or data operations; dashed arrows represent release lookup or event publication/subscription as labelled. `Core` is the in-game composition point. `FileManager` persists player assets, while `ProfileStore` persists records and achievements.
 
-**Pinned source links:** [Core](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Core.java) · [GameScreen](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/GameScreen.java) · [PauseMenu](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/PauseMenu.java) · [DrawManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/DrawManager.java) · [PlayerAssets](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/currency/PlayerAssets.java) · [FileManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/FileManager.java) · [RecordsService](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/records/RecordsService.java).
+**Pinned source links:** [Bootstrap](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Bootstrap.java) · [LauncherCache](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/LauncherCache.java) · [LauncherProcess](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/LauncherProcess.java) · [StartupContext](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/StartupContext.java) · [Launcher](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Launcher.java) · [Core](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Core.java) · [GameScreen](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/GameScreen.java) · [PauseMenu Give Up Cancel path](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/PauseMenu.java#L215-L262) · [DrawManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/DrawManager.java) · [PlayerAssets](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/currency/PlayerAssets.java) · [FileManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/FileManager.java) · [RecordsService](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/records/RecordsService.java).
 
 ## 4. Startup, update and launch flow
 
@@ -109,56 +143,111 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    participant User
-    participant Launcher
-    participant Updater
-    participant Installation
+    actor User
+    participant Bootstrap
+    participant Cache as LauncherCache
+    participant Releases as GitHubReleases
+    participant Transfer
+    participant Context as StartupContext
+    participant Process as LauncherProcess
+    participant Payload as launcher.Launcher payload
+    participant Updater as Game Updater
+    participant Install as Installation
     participant Runner as GameRunner
     participant Core
     participant Frame
     participant Screen
 
-    User->>Launcher: Open native launcher
-    Launcher->>Updater: Check release and local version
-    alt Update required and online
-        Updater->>Updater: Download release package
-        Updater->>Installation: Verify checksum and install versioned game
-        Installation-->>Updater: Installed version / active pointer
-    else Offline or already current
-        Updater-->>Launcher: Use available local installation
+    User->>Bootstrap: Open native package entry point
+    Bootstrap->>Cache: Read current and previous candidates
+    Bootstrap->>Cache: Validate bundled candidate
+    alt Online and newer launcher payload exists
+        Bootstrap->>Releases: latestLauncher(channel)
+        Releases-->>Bootstrap: Launcher release metadata
+        Bootstrap->>Transfer: Download payload and checksum file
+        Transfer-->>Bootstrap: Payload and checksum
+        Bootstrap->>Bootstrap: Verify SHA-256 digest
+        Bootstrap->>Cache: Cache verified launcher payload
+    else Offline or no newer launcher payload
+        Bootstrap->>Cache: Use available verified candidates
     end
-    Launcher->>Runner: Start selected game version
-    Runner->>Core: Launch Core.main() in child JVM
-    Core->>Core: Initialize services and persisted state
-    Core->>Frame: Select first screen destination
-    Frame->>Screen: Set screen and run its loop
-    Screen-->>Frame: Return next destination on exit
-    Frame-->>Core: Continue destination routing
+    loop Candidates in version order
+        Bootstrap->>Context: Create startup handoff
+        Bootstrap->>Process: Create and start selected candidate process
+        alt Child process can be created
+            Process->>Payload: Launch launcher.Launcher in child process
+            Payload->>Context: Acknowledge selected version
+            Process-->>Bootstrap: awaitStartup(timeout)
+            alt Startup acknowledged
+                Bootstrap->>Cache: Activate selected candidate
+                Note over Payload: The launcher payload continues with game updates
+                Payload->>Updater: Check game release and installed version
+                alt Game update required and online
+                    Updater->>Install: Verify and install game version
+                    Install-->>Updater: Installed version / active pointer
+                else Offline or already current
+                    Updater-->>Payload: Use available local installation
+                end
+                Payload->>Runner: Start selected game version
+                Runner->>Core: Launch Core.main() in game JVM
+                Core->>Core: Initialize services and persisted state
+                Core->>Frame: Select first screen destination
+                Frame->>Screen: Run current screen
+                Screen-->>Frame: Return next destination on exit
+                Frame-->>Core: Continue destination routing
+                break Selected launcher started
+            else Startup not acknowledged or timed out
+                Bootstrap->>Cache: Reject failed candidate hash
+                Note over Bootstrap,Cache: Stop the failed child and try the next verified candidate
+            end
+        else Child process cannot be created
+            Note over Bootstrap,Process: Skip this candidate for this attempt; continue to the next candidate
+        end
+    end
 ```
 
-The launcher/game process boundary and versioned installation sequence are the V2 architecture. V3 release distribution adds native packages: Windows x64 ZIP, macOS Apple Silicon DMG, macOS Intel DMG and Linux x64 archive. Native packages include Java 17 and install the game on first online run. For first-run offline play, the release directs users to the full game ZIP with Java 17 or later. Existing bootstrap-enabled launchers should be reopened online and checked for game version `0.5.1`; an old v0.3.0 launcher requires a one-time replacement. Reusing the same data directory preserves saves.
+The **separate launcher/game process boundary** and the launcher payload's game-version update/install path are already present in V2. The V3 baseline adds a layer before that existing flow: the native-package JAR starts at `launcher.Bootstrap`, which manages launcher-payload self-update and recovery. `Bootstrap` loads the current and previous cached candidates plus the bundled candidate, filters rejected hashes, and orders the remaining versions. When online, it checks the latest launcher release; if a newer payload exists, it downloads the JAR and checksum, verifies the SHA-256 digest, and adds the verified payload to the candidate list. For each candidate it creates a `StartupContext` handoff and starts the selected JAR through `LauncherProcess` as `launcher.Launcher`. The bootstrap waits for the startup acknowledgement before activating that candidate. If the child process cannot be created (for example, if the Java executable cannot be started), that candidate is skipped for the current attempt and the next candidate is tried. If the child process starts but does not acknowledge startup before the timeout, the bootstrap stops it, records that candidate's hash as rejected, and tries the next verified fallback. Only after a launcher payload has acknowledged startup does its `Launcher` / `Updater` / `Installation` / `GameRunner` flow check, download and install the game version, then start `Core` in a separate game JVM. This distinction explains why replacing an old v0.3.0 launcher is a one-time migration: the newer native package supplies the stable bootstrap entry point and bundled runtime; reusing the same data directory preserves saves.
+
+The v0.5.1 native package matrix is Windows x64 ZIP, macOS Apple Silicon DMG, macOS Intel DMG and Linux x64 archive. Native packages include Java 17 and install the game on first online run. For first-run offline play, the release directs users to the full game ZIP with Java 17 or later.
 
 The release page reports Java 17 checks on Windows, Linux and macOS, smoke tests for all four native packages, and SHA-256 verification for seven release assets. These are release-workflow results, not manual tests performed for this document.
 
-**Pinned source and release links:** [Launcher.java](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Launcher.java) · [Updater.java](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Updater.java) · [Installation.java](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Installation.java) · [GameRunner.java](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/GameRunner.java) · [v0.5.1 release and package matrix](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1).
+**Pinned source and release links:** [JAR manifest / entry-point configuration](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/build.gradle#L34) · [Bootstrap main and run flow](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Bootstrap.java#L19-L99) · [LauncherCache](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/LauncherCache.java) · [LauncherProcess](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/LauncherProcess.java) · [StartupContext](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/StartupContext.java) · [Launcher payload](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Launcher.java) · [Updater](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Updater.java) · [Installation](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Installation.java) · [GameRunner](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/GameRunner.java) · [v0.5.1 release and package matrix](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1).
 
 ### 4.2 Startup class relationship
 
 ```mermaid
 classDiagram
+    class Bootstrap {
+      main(args)
+      run(args, options, config, original, ...)
+    }
+    class LauncherCache {
+      current()
+      previous()
+      cache(source, version)
+      activate(candidate)
+      reject(candidate)
+    }
+    class StartupContext {
+      create(...)
+      load()
+      acknowledge()
+      ready()
+    }
+    class LauncherProcess {
+      awaitStartup(timeout)
+      awaitExit()
+    }
     class Launcher {
-      +main(args)
+      main(args)
     }
     class Updater {
-      +refresh()
-      +download()
+      refresh(...)
     }
-    class Installation {
-      +activate()
-    }
+    class Installation
     class GameRunner {
-      +start()
-      +command()
+      start(...)
     }
     class Core {
       +main(args)
@@ -169,19 +258,27 @@ classDiagram
       +setScreen(screen)
     }
     class Screen {
+      +initialize()
       +run()
-      +update()
-      +draw()
+      #update()
+      #shouldUpdateBackground()
     }
-    Launcher --> Updater : calls
-    Updater --> Installation : installs version
-    Launcher --> GameRunner : starts
-    GameRunner ..> Core : child JVM process
+    class GitHubReleases
+    Bootstrap --> LauncherCache : loads and updates candidates
+    Bootstrap ..> GitHubReleases : checks latest payload
+    Bootstrap --> StartupContext : creates handoff
+    Bootstrap --> LauncherProcess : starts and awaits candidate
+    LauncherProcess ..> Launcher : starts launcher.Launcher child process
+    Launcher --> StartupContext : loads handoff and acknowledges startup
+    Launcher --> Updater : checks game release
+    Updater --> Installation : verifies and installs game
+    Launcher --> GameRunner : starts installed game
+    GameRunner ..> Core : starts game JVM
     Core --> Frame : routes screens
     Frame --> Screen : runs current screen
 ```
 
-This is an interaction map, not an inheritance diagram: `GameRunner ..> Core` is a process launch, while the other arrows identify the named calls or responsibilities.
+This is an interaction map, not an inheritance diagram. `LauncherProcess ..> Launcher` is the launcher-payload child-process launch; `GameRunner ..> Core` is the separate game-JVM launch. `Bootstrap` coordinates launcher-payload selection and recovery, while the selected `Launcher` payload continues with the game updater and installation flow. The `Screen` methods shown here are the methods verified in the pinned source revision.
 
 ## 5. Combat and item handling
 
@@ -231,34 +328,30 @@ The first completed Campaign clear is separately recorded as `FIRST_CAMPAIGN_CLE
 
 ```mermaid
 flowchart TD
-    subgraph GAMEPLAY["Gameplay reward path"]
-        DEFEAT_EVENT["Defeat event"]
-        CAMPAIGN_REWARDS["CampaignRewards"]
-        REWARD_SYSTEM["RewardSystem"]
+    subgraph GAMEPLAY[Gameplay reward path]
+        E[Defeat event]
+        CR[CampaignRewards]
+        RW[RewardSystem]
     end
-
-    subgraph ASSETS["Player asset state"]
-        PLAYER_ASSETS["PlayerAssets"]
-        ASSET_SNAPSHOT["PlayerAssetsState snapshot"]
-        FILE_MANAGER["FileManager"]
+    subgraph ASSETS[Player asset state]
+        PA[PlayerAssets]
+        SNAP[PlayerAssetsState snapshot]
+        FM[FileManager]
     end
-
-    subgraph RECORDS["Profile history"]
-        RECORDS_SERVICE["RecordsService"]
-        PROFILE_STORE["ProfileStore"]
+    subgraph RECORDS[Profile history]
+        RS[RecordsService]
+        PS[ProfileStore]
     end
-
-    SHOP_CONTROLLER["ShopController"]
-
-    DEFEAT_EVENT -.->|event subscription| CAMPAIGN_REWARDS
-    CAMPAIGN_REWARDS -->|settles accrued reward| REWARD_SYSTEM
-    REWARD_SYSTEM -->|Credit update| PLAYER_ASSETS
-    SHOP_CONTROLLER -->|purchase or achievement unlock| PLAYER_ASSETS
-    PLAYER_ASSETS -->|creates snapshot| ASSET_SNAPSHOT
-    ASSET_SNAPSHOT -->|save or load asset properties| FILE_MANAGER
-    DEFEAT_EVENT -.->|defeat classification and achievement| RECORDS_SERVICE
-    RECORDS_SERVICE -->|profile snapshot| PROFILE_STORE
-    RECORDS_SERVICE -->|first Stage 8 boss reward callback| SHOP_CONTROLLER
+    SHOP[ShopController]
+    E -.->|event subscription| CR
+    CR -->|settles accrued reward| RW
+    RW -->|Credit update| PA
+    SHOP -->|purchase or achievement unlock| PA
+    PA -->|snapshot()| SNAP
+    SNAP -->|save / load asset properties| FM
+    E -.->|defeat classification and achievement| RS
+    RS -->|profile snapshot| PS
+    RS -->|first Stage 8 boss reward callback| SHOP
 ```
 
 The two storage paths remain distinct:
@@ -361,7 +454,7 @@ flowchart TD
     BACK[Back to pause menu]
     GIVEUP[Give Up]
     CONFIRM{Confirm Give Up?}
-    CANCEL[Cancel and keep same run]
+    CANCEL[Cancel confirmation]
     END[GameScreen.giveUpCampaign]
     CORE[Core.finishCampaignRun]
     ASSET[Resolve pending asset saves]
@@ -382,7 +475,7 @@ flowchart TD
     MENU --> GIVEUP
     GIVEUP --> CONFIRM
     CONFIRM -->|No| CANCEL
-    CANCEL -->|resume same stage| PLAY
+    CANCEL -->|returns to paused root menu; run remains paused| MENU
     CONFIRM -->|Yes| END
     END -->|stage result marked givenUp| CORE
     CORE -->|settle saves before leaving stage| ASSET
@@ -398,7 +491,7 @@ When pause begins, `GameScreen` records millisecond and nanosecond timestamps, s
 
 ### 7.3 Give Up settlement semantics
 
-Cancel returns to the same active stage. Confirming Give Up sets the stage result's `givenUp` flag, ends the stage loop and stops BGM. `Core` then resolves pending asset saves. `finishCampaignRun()` checks `givenUp` before the normal completed-run path: it calls `RecordsService.abandonRun(runId)` and returns `Destination.TITLE`. This bypasses `completeRun()` and the ScoreScreen route. The Give Up path therefore does not convert the remaining lives into a completion bonus; only the earned Credit and consumed-item settlement already associated with the stage is retained.
+Cancel closes the confirmation view and returns to the paused root menu; the same Campaign stage remains paused. The player must select **Resume** to continue that stage. Confirming Give Up sets the stage result's `givenUp` flag, ends the stage loop and stops BGM. `Core` then resolves pending asset saves. `finishCampaignRun()` checks `givenUp` before the normal completed-run path: it calls `RecordsService.abandonRun(runId)` and returns `Destination.TITLE`. This bypasses `completeRun()` and the ScoreScreen route. The Give Up path therefore does not convert the remaining lives into a completion bonus; only the earned Credit and consumed-item settlement already associated with the stage is retained.
 
 ### 7.4 Focused class relationships
 
@@ -481,19 +574,17 @@ The merged [PR #61](https://github.com/ogaji/Invaders-SDP-24592/pull/61) reports
 
 These are project-reported automated and release checks. They are not represented here as commands personally run by the V3 document writer.
 
-### 9.3 Manual playtest — Khishigjin
+### 9.3 Manual playtest — submitted v0.5.1 report
 
-[Issue #63 — playtest and release acceptance](https://github.com/ogaji/Invaders-SDP-24592/issues/63) is the shared evidence thread. The manual observations below were supplied by Khishigjin for the v0.5.1 test; they should be posted there as a tester comment so they become repository evidence. At the time this V3 draft was checked against the public GitHub page, the issue description still showed the earlier v0.5.0 wording and no Khishigjin v0.5.1 result comment was visible. Update the issue description / add the v0.5.1 follow-up and post the result before calling the report published.
-
-Khishigjin's supplied v0.5.1 results record:
+The shared [Issue #63 — playtest and release acceptance](https://github.com/ogaji/Invaders-SDP-24592/issues/63) contains the submitted v0.5.1 macOS Intel playtest report. The report records:
 
 - Environment: macOS Intel; game package v0.5.1; test date 5 December 2026.
 - Common checks 1–7: Pass.
-- Focus checks: Consumables, shared skins, cosmetic-stat independence and saved Credits / consumables / theme ownership / per-ship equipped selections: Pass.
-- Pause checks in Khishigjin's assignment: P1 Resume and P4 Give Up / saved-data handling: Pass.
-- No bugs were found in this tester's completed scope.
+- Assigned Shop / Consumables / Shared Skins / Skin Gameplay Stats / Saved Data checks: Pass.
+- Assigned pause-menu checks P1 (Pause and Resume) and P4 (Give Up and saved-data handling): Pass.
+- No bugs were reported in the completed test scope.
 
-This is not a claim that every tester's assigned coverage or every P2–P6 pause case has passed. Issue #63 remains the place to review the other owners' evidence, delegated coverage and any unresolved cases before a release decision.
+This evidence covers only the cases included in that submitted report. It does not mean every tester's focus coverage, all pause cases P1–P6, or project-wide release acceptance is complete. Issue #63 remains the shared location for the other owners' results, reviewed gaps and the final release decision.
 
 ## 10. Responsibilities and component interactions
 
@@ -508,15 +599,16 @@ This is not a claim that every tester's assigned coverage or every P2–P6 pause
 | `ShopController` / `PurchaseSystem` | Validate purchases, grant unlocks, equip skin themes and coordinate asset saves. | Updates PlayerAssets and passes snapshots to FileManager; also accepts one-time achievement unlocks. |
 | `PlayerAssets` / `PlayerAssetsState` / `FileManager` | Own, snapshot, validate, save and restore player assets. | Keep Credits, unlocks, consumable counts and equipped skin per ship. |
 | `ItemManager` / `ItemApplier` / `BuffManager` | Detect item pickup, apply immediate effects and manage timed effects. | Paused timers are held and shifted by the GameScreen resume path. |
-| Launcher components | Check releases, install versions and start the game process. | GameRunner starts Core in a child JVM; native release packages bundle Java 17. |
+| Bootstrap / LauncherCache / LauncherProcess / StartupContext | Select, verify, cache and start launcher-payload candidates; confirm startup and recover through a verified fallback. | The selected `launcher.Launcher` payload then uses Updater / Installation / GameRunner to update the game and start Core in a separate JVM. |
+| Launcher / Updater / Installation / GameRunner | Check game releases, install game versions and start the game process. | The game-launch path is distinct from the bootstrap-managed launcher self-update path. |
 
 ## 11. Release readiness, limits and follow-up
 
 - V3 is an architecture snapshot for the exact v0.5.1 commit, not a guarantee that the next `main` commit has identical code.
 - The November 29 V2 page and its source links remain historical evidence and should stay unchanged.
 - Developer review is still required for technical sign-off. In particular, the implementation owner should review the diagrams against the final baseline and confirm any nuanced behavior before treating the architecture as approved.
-- [SCRUM-61](https://hancode.atlassian.net/browse/SCRUM-61) owns the diagram content and technical accuracy. Coordinate the overview map and its navigation links with that card.
-- [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) remains the source of playtest evidence and pending acceptance cases.
+- [SCRUM-60](https://hancode.atlassian.net/browse/SCRUM-60) owns the canonical V3 diagram content and technical accuracy. Coordinate the compact reader entry-point overview and its README / Wiki navigation links with [SCRUM-61](https://hancode.atlassian.net/browse/SCRUM-61).
+- [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) remains the source of submitted playtest evidence and pending acceptance cases. Submitted individual reports must not be mistaken for all-team release acceptance.
 - GitHub supports Mermaid in Wiki pages and Markdown files when diagrams are placed in fenced blocks labelled `mermaid`. After publishing, open the page in GitHub's rendered view and check each diagram's layout and label readability at normal browser width. The rendered-on-GitHub check cannot be certified from this prepared local file alone.
 
 ## 12. Revision-pinned source map
@@ -525,11 +617,22 @@ All links below point to the V3 release commit `b7423cd4ea518921fc7e9f5da8f09b3d
 
 | Area | Key source files |
 |---|---|
-| Bootstrap / launcher | [Launcher](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Launcher.java), [Updater](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Updater.java), [Installation](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Installation.java), [GameRunner](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/GameRunner.java) |
-| Entry point / screens | [Core](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Core.java), [Frame](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Frame.java), [Screen](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/Screen.java), [GameScreen](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/GameScreen.java) |
+| Bootstrap / launcher self-update | [JAR entry-point configuration](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/build.gradle#L34), [Bootstrap](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Bootstrap.java#L19-L99), [LauncherCache](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/LauncherCache.java), [LauncherProcess](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/LauncherProcess.java), [StartupContext](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/StartupContext.java), [GitHubReleases](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/GitHubReleases.java), [Transfer](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Transfer.java) |
+| Launcher payload / game update | [Launcher](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Launcher.java), [Updater](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Updater.java), [Installation](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/Installation.java), [GameRunner](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/launcher/src/main/java/launcher/GameRunner.java) |
+| Entry point / screens | [Core](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Core.java), [Frame](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Frame.java), [Screen methods (`initialize`, `run`, `update`, `shouldUpdateBackground`)](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/Screen.java#L80-L129), [GameScreen](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/GameScreen.java) |
 | Combat / bosses | [BossManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/boss/BossManager.java), [BossAttackSystem](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/boss/BossAttackSystem.java), [SpecialAttack](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/boss/SpecialAttack.java), [BossEvent](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/boss/BossEvent.java), [Boss entity](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/entity/Boss.java) |
 | Items / timed effects | [ItemManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/item/ItemManager.java), [ItemDropper](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/item/ItemDropper.java), [ItemApplier](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/item/ItemApplier.java), [BuffManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/item/BuffManager.java), [BuffHud](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/hud/BuffHud.java), [GameplayEventPublisher](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/event/GameplayEventPublisher.java), [Cooldown](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/Cooldown.java) |
 | Rewards / assets / records | [CampaignRewards](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/CampaignRewards.java), [RewardSystem](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/currency/RewardSystem.java), [PlayerAssets](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/currency/PlayerAssets.java), [PlayerAssetsState](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/currency/PlayerAssetsState.java), [FileManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/FileManager.java), [RecordsService](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/records/RecordsService.java) |
 | Shop / skin / Hangar | [ShopController](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/shop/ShopController.java), [PurchaseSystem](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/shop/PurchaseSystem.java), [ShopProduct](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/shop/ShopProduct.java), [ShipSkin](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/entity/ShipSkin.java), [HangarScreen](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/HangarScreen.java), [ShipSprites](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/vfx/ShipSprites.java) |
 | Pause / settings | [PauseMenu](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/PauseMenu.java), [AudioSettingsController](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/AudioSettingsController.java), [ControlsSettingsController](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/screen/ControlsSettingsController.java), [SettingsRenderer](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/SettingsRenderer.java), [DrawManager](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/src/engine/DrawManager.java) |
 | Test evidence | [PauseMenuTest](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/test/screen/PauseMenuTest.java), [CampaignGiveUpTest](https://github.com/ogaji/Invaders-SDP-24592/blob/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a/test/engine/CampaignGiveUpTest.java), [Issue #63 manual playtest evidence](https://github.com/ogaji/Invaders-SDP-24592/issues/63) |
+
+## 13. Published Wiki page and navigation coordination
+
+This file is the revised content for the existing [GitHub Wiki — 4# V3 Architecture and Core Code Documentation (5 December 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)). Replace the content of that existing V3 page with this revision; do not create a duplicate page. Keep the [V2 — 29 November 2026 snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9029,-Writer:-Yeo-minkyung)) unchanged as historical evidence.
+
+- [SCRUM-60](https://hancode.atlassian.net/browse/SCRUM-60) owns this page's code maps, focused class relationships, feature-flow diagrams and technical accuracy.
+- [SCRUM-61](https://hancode.atlassian.net/browse/SCRUM-61) coordinates the compact overview and reader-facing README / Wiki Home navigation that links to these maintained diagrams.
+- The Wiki Home should link to the current V3 overview, startup/update flow, combat/items, rewards/saves, and pause/settings/Give Up sections; it should also distinguish current guides from dated historical records.
+- After updating the published page, open its GitHub-rendered view and verify the overview and all focused Mermaid diagrams, link targets, labels and source references. A local Markdown check cannot certify GitHub's rendered result.
+- Keep manual playtest evidence in [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63); the v0.5.1 report is already posted there. Follow the live issue and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for remaining acceptance work.
