@@ -195,13 +195,13 @@ sequenceDiagram
                 Frame->>Screen: Run current screen
                 Screen-->>Frame: Return next destination on exit
                 Frame-->>Core: Continue destination routing
-                Note over Bootstrap,Cache: Candidate accepted; stop trying further launcher candidates
+                Note over Bootstrap,Cache: Candidate accepted. Stop trying further launcher candidates
             else Startup not acknowledged or timed out
                 Bootstrap->>Cache: Reject failed candidate hash
                 Note over Bootstrap,Cache: Stop the failed child and try the next verified candidate
             end
         else Child process cannot be created
-            Note over Bootstrap,Process: Skip this candidate for this attempt; continue to the next candidate
+            Note over Bootstrap,Process: Skip this candidate for this attempt. Continue to the next candidate
         end
     end
 ```
@@ -252,7 +252,7 @@ classDiagram
     class Core {
       +main(args)
       +run()
-      +playCampaign(...)
+      -playCampaign(...)
     }
     class Frame {
       +setScreen(screen)
@@ -456,7 +456,7 @@ flowchart TD
     CONFIRM{Confirm Give Up?}
     CANCEL[Cancel confirmation]
     END[GameScreen.giveUpCampaign]
-    SAVE[Core.resolveAssetSaves(false)]
+    SAVE["Core.resolveAssetSaves(false)"]
     CORE[Core.finishCampaignRun]
     ABANDON[RecordsService.abandonRun]
     TITLE[Destination.TITLE]
@@ -503,7 +503,7 @@ classDiagram
       -givenUp
       -pausedAtMillis
       -pausedAtNanos
-      +update()
+      #update()
       -canPause(countdownFinished)
       -enterPause()
       -resumeFromPause()

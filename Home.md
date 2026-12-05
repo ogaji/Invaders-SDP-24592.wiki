@@ -58,7 +58,7 @@ Use these direct links to open the relevant section of the V3 snapshot. The deta
 
 - [Nov 30 — Playtest Issues & Pull Requests](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.30%E2%80%93-Playtest-Issues-&-Pull-Requests%28Writer%3A-Byambakhishig-Anuskhishig%29)
 - [Nov 28 — Self-directed Task Assignment & Reviewer Rotation](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.28%E2%80%93-Self%E2%80%90directed-Task-Assignment-&-Reviewer-Rotation%28Writer%3A-Byambakhishig-Anukhishig%29)
-- [Nov 24 — Workflow Retrospective & Merge Strategy](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.24%E2%80%93-Workflow-Retrospective-&-Merge-Strategy%28Writer%3A-Byambakhishig-Anukhishig%29)
+- [Nov 24 — Workflow Retrospective & Merge Strategy](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.24%E2%80%93-Workflow-Retrospective-%26-Merge-Strategy%28Writer%3AByambakhishig-Anukhishig-%29)
 - [Nov 21 — Jira Backlog & New Sprint](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.21%E2%80%93-Jira-Backlog-&-New-Sprint%28Writer%3A-Byambakhishig-Anukhishig%29)
 - [Nov 19 — R1 Scope & Architecture Documentation](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.19-%E2%80%93-R1-Scope-&-Architecture-Documentation%28Writer%3A-Byambakhishig-Anukhishig%29)
 - [Nov 17 — Currency System Development Progress and Change History](https://github.com/ogaji/Invaders-SDP-24592/wiki/Currency-System-Development-Progress-and-Change-History%2826%E2%80%9011%E2%80%9017-%2C-Writer%3A-Byambakhishig-Anukhishig%29)
@@ -77,7 +77,7 @@ Use these direct links to open the relevant section of the V3 snapshot. The deta
 
 ## Historical and supplemental guides
 
-- [v0.4.0-rc1 Launcher Setup and Playtest Guide — historical](https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.4.0-rc1-Launcher-Setup-and-Playtest-Guide%28Writer%3A-Yeo-minkyung%29)
+- [v0.4.0-rc1 Launcher Setup and Playtest Guide — historical](https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.4.0%E2%80%90rc1-Launcher-Setup-and-Playtest-Guide%28Writer%3A-Yeo-minkyung%29)
 - [Currency System — Feature-by-Feature Usage and Execution Guide (14 November 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/Currency-System-Feature%E2%80%90by%E2%80%90Feature-Usage-and-Execution-Guide-%2826%E2%80%9011%E2%80%9014%2C-Writer%3A-Yeo-minkyung%29)
 - [Project Issues & Action Items (20 October 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/Project-Issues-&-Action-Items-%2826%E2%80%9010%E2%80%9020%2C-Writer%3A-Yeo-minkyung%29)
 
