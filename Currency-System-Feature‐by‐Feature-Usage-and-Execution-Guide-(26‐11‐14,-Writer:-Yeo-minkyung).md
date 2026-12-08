@@ -1,3 +1,5 @@
+> **Historical guide — 14 November 2026.** The repository reference, former Endless behavior and implementation examples below belong to that dated baseline. Use the [v1.0.0 Player Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/PLAYER_GUIDE.md) and [Launcher Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/LAUNCHER.md) for current instructions. Original authorship and content are preserved.
+
 ## HanCode Currency System – Feature-by-Feature Usage and Execution Guide
 
 **Team:** HanCode

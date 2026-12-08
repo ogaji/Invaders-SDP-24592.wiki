@@ -1,3 +1,5 @@
+> **Historical snapshot — v0.5.1. Status update: 8 December 2026.** The source links, diagrams, authorship and reports below retain their 5 December baseline. Their pending-review and pending-acceptance statements describe that earlier point in time. [PR #67](https://github.com/ogaji/Invaders-SDP-24592/pull/67) is merged, SCRUM-60 and SCRUM-61 are Done, and [#63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) / [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) are complete. [v1.0.0 changes and final evidence](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md) describe the later implementation, PM verification, approval and deployment. The earlier Not tested results have not been rewritten as tests performed by their original authors.
+
 # V3 — Currency System Architecture and Core Code Documentation
 
 **Snapshot date:** 5 December 2026  

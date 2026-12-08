@@ -1,18 +1,22 @@
 # Welcome to the Invaders-SDP-24592 Wiki
 
-This Wiki brings together the current v0.5.1 guides, architecture documentation, playtest evidence, and dated project records. Current instructions are listed separately from historical snapshots so readers can identify which material applies to the published release.
+This Wiki brings together the current v1.0.0 guides, architecture updates, completed release acceptance, and dated project records. Current instructions are listed separately from historical snapshots so readers can identify which material applies to the published release.
 
-## Current release and guides — v0.5.1
+## Current release and guides — v1.0.0
 
 ### Release and downloads
 
-- [Space Invaders v0.5.1 — release notes and downloads](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1)
+- [Space Invaders v1.0.0 — release notes and downloads](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v1.0.0) — stable, published 7 December 2026 at 20:54 KST.
+- [Final changes, architecture additions and release evidence](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md).
 
 ### Current guides
 
-- [v0.5.1 Player Guide ](https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.5.1-Player-Guide%28Writer%3A-Yeo-minkyung%29) — Campaign controls, Credits, items, pause and Give Up, Stage 8, achievements, and skins.
-- [v0.5.1 Launcher Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/LAUNCHER.md) — installation, launcher self-updates, game updates, and saved progress.
+- [v1.0.0 Player Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/PLAYER_GUIDE.md) — Campaign, Credits, purchased Energy Shield, pause, Stage 8, achievements and skins.
+- [v1.0.0 Launcher Guide](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/LAUNCHER.md) — installation, launcher self-updates, game updates, and saved progress.
 - [Build and testing instructions](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/BUILDING.md) — JDK setup, IntelliJ, Gradle tasks, automated checks, and packaging.
+- [Campaign balance changes](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/CAMPAIGN_BALANCE.md).
+- [Test / Debug presets](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/PLAYTEST_DEBUG.md) — assisted checks with isolated persistent test profiles.
+- [Share a checked build before merge](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/TEST_BUILDS.md) — request, download, verify and report on the exact PR build.
 
 ### Second-half improvements
 
@@ -23,26 +27,30 @@ The second-half HanCode work expanded the currency system and connected it to Ca
 - **Persistence:** saved per-ship skin selections and retained compatibility with older asset-save files; added a visible retry path for failed Hangar saves.
 - **Pause and settings:** added Campaign pause, Resume, shared Audio / Controls settings, pause-safe timers, and Give Up settlement that abandons the run rather than completing it.
 - **Distribution:** added the bootstrap-managed launcher self-update and verified fallback layer ahead of the existing game-update flow.
+- **Final v1.0.0 additions:** late-Campaign balance tuning, a purchasable Heavy Tank Shield, launcher Test / Debug and the optional CI test-build sharing procedure.
 
-The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) documents these changes against the v0.5.1 source commit.
+The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) records the v0.5.1 baseline. The [v1.0.0 update](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md) describes the later additions.
 
 ### Playtest and release acceptance
 
-The published release and current acceptance baseline is **v0.5.1**. All three assigned testers have now submitted reports in [GitHub Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63), but overall release acceptance is still open (**Issue #63: Open / acceptance pending; [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56): In Progress**).
+**v1.0.0 release acceptance and deployment verification are complete.** [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) is closed and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) is Done with all six acceptance items checked. Sprint 5 closed on **7 December 2026 at 21:03 KST**, with **9/9 cards Done**. The 19:00 KST target remains part of the schedule history.
 
-- **Khishigjin (macOS Intel):** common checks 1–7, assigned shop / consumables / shared-skin / save checks, and pause cases P1 and P4 passed.
-- **Minkyung (Windows x64):** native install and startup, existing-launcher update, offline launch, save persistence, the one-time v0.3.0 launcher replacement, and pause cases P1, P3 and P5 passed.
-- **Anukhishig (macOS Intel):** common checks 1–7 passed. Campaign / Stage 8 progression, boss rewards, SCRUM-49 last-life bullet-speed behavior, and pause cases P1, P2 and P6 were reported **Not tested**.
+- [Historical support-team reports and coverage map](https://github.com/ogaji/Invaders-SDP-24592/issues/63) retain each tester's actual version, platform and Pass / Fail / Not tested results.
+- [RC1 PM follow-up](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7479656009) records published-binary and controlled checks; [PM manual confirmation](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7479760759) completes its earlier pending manual cases.
+- [Dev Lead approval](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7480925018) and [PM release decision](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7481085870) authorize the stable release from the reviewed RC1 source.
+- [Deployment closeout](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7481306128) records all 10 release jobs, seven distribution checksums, update/offline paths and Windows launch/close smoke checks. It does not claim new full Campaign tests on every platform.
 
-The remaining work is the untested Campaign / boss / last-life-speed and pause coverage, mapping any reused evidence to its tester and version, and PM / Dev Lead review with a recorded release decision. Individual reports are evidence for their stated scope, not project-wide approval. No v1.0.0 release is announced here.
+See the [final evidence map](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md#acceptance-and-deployment-evidence). The delegated follow-up is attributed to SEYUN OH, not to the three original support testers.
 
-## Current architecture — v0.5.1
+## Architecture — v1.0.0 update and v0.5.1 baseline
 
-### V3 architecture snapshot
+- [v1.0.0 architecture additions](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md#architecture-additions) — test launch contract, isolated state, purchased Shield and CI delivery; source `ff416b91ae210de605bea5c401ea62500641d347`.
+
+### Historical V3 architecture snapshot
 
 - [V3 — Architecture and Core Code Documentation (5 December 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) — canonical architecture snapshot for release `v0.5.1`, pinned to commit [`b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a`](https://github.com/ogaji/Invaders-SDP-24592/commit/b7423cd4ea518921fc7e9f5da8f09b3df2b73f8a).
 
-### V3 code maps, feature flows, and class relationships
+### V3 baseline code maps, feature flows, and class relationships
 
 Use these direct links to open the relevant section of the V3 snapshot. The detailed diagrams and revision-pinned source references are maintained in that page rather than duplicated here.
 
@@ -71,16 +79,20 @@ Use these direct links to open the relevant section of the V3 snapshot. The deta
 
 ## Development progress and change log
 
+### December 2026
+
+- [Dec 7 — v1.0.0 release and Sprint 5 closeout](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md) — final changes, accepted evidence and actual completion times.
+
 ### November 2026
 
 - [Nov 30 — Playtest Issues & Pull Requests](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.30%E2%80%93-Playtest-Issues-&-Pull-Requests%28Writer%3A-Byambakhishig-Anuskhishig%29)
 - [Nov 28 — Self-directed Task Assignment & Reviewer Rotation](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.28%E2%80%93-Self%E2%80%90directed-Task-Assignment-&-Reviewer-Rotation%28Writer%3A-Byambakhishig-Anukhishig%29)
 - [Nov 24 — Workflow Retrospective & Merge Strategy](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.24%E2%80%93-Workflow-Retrospective-%26-Merge-Strategy%28Writer%3AByambakhishig-Anukhishig-%29)
-- [Nov 21 — Jira Backlog & New Sprint](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.21%E2%80%93-Jira-Backlog-&-New-Sprint%28Writer%3A-Byambakhishig-Anukhishig%29)
-- [Nov 19 — R1 Scope & Architecture Documentation](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.19-%E2%80%93-R1-Scope-&-Architecture-Documentation%28Writer%3A-Byambakhishig-Anukhishig%29)
+- [Nov 21 — Jira Backlog & New Sprint](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.21%E2%80%93-Jira-Backlog-%26-New-Sprint%28Writer%3AByambakhishig-Anukhishig%29)
+- [Nov 19 — R1 Scope & Architecture Documentation](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.19-%E2%80%93-R1-Scope-%26-Architecture-Documentation%28Writer%3AByambakhishig-Anukhishig%29)
 - [Nov 17 — Currency System Development Progress and Change History](https://github.com/ogaji/Invaders-SDP-24592/wiki/Currency-System-Development-Progress-and-Change-History%2826%E2%80%9011%E2%80%9017-%2C-Writer%3A-Byambakhishig-Anukhishig%29)
 - [Nov 15 — Jira Tickets & Code Formatting](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.15-Jira-Tickets-&-Code-Formatting%28Writer%3A-Byambakhishig-Anukhishig%29)
-- [Nov 9 — Second-half Refactoring & Documentation Plan](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.9-Second%E2%80%90half-Refactoring-&-Documentation-Plan%28Writer%3A-Byambakhishig-Anukhishig%29)
+- [Nov 9 — Second-half Refactoring & Documentation Plan](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.9-Second%E2%80%90half-Refactoring-%26-Documentation-Plan%28Writer-%3A-Byambakhishig-Anukhishig%29)
 - [Nov 3 — Feedback](https://github.com/ogaji/Invaders-SDP-24592/wiki/11.3-Feedback%28Writer%3A-Yeo-minkyung%29)
 
 ### October 2026
@@ -94,6 +106,8 @@ Use these direct links to open the relevant section of the V3 snapshot. The deta
 
 ## Historical and supplemental guides
 
+- [v0.5.1 Player Guide — historical](https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.5.1-Player-Guide%28Writer%3A-Yeo-minkyung%29) — Campaign controls, Credits, items, pause and Give Up, Stage 8, achievements, and skins.
+
 - [v0.4.0-rc1 Launcher Setup and Playtest Guide — historical](https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.4.0%E2%80%90rc1-Launcher-Setup-and-Playtest-Guide%28Writer%3A-Yeo-minkyung%29)
 - [Currency System — Feature-by-Feature Usage and Execution Guide (14 November 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/Currency-System-Feature%E2%80%90by%E2%80%90Feature-Usage-and-Execution-Guide-%2826%E2%80%9011%E2%80%9014%2C-Writer%3A-Yeo-minkyung%29)
 - [Project Issues & Action Items (20 October 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/Project-Issues-&-Action-Items-%2826%E2%80%9010%E2%80%9020%2C-Writer%3A-Yeo-minkyung%29)
@@ -104,4 +118,4 @@ The first-half course-team requirements and related records remain in the reposi
 
 ---
 
-The V3 page owns the detailed architecture content and source-pinned diagrams. This Home page provides navigation only; it does not replace or duplicate the dated architecture documents. V2 and earlier records remain available as historical evidence.
+The V3 page owns the detailed v0.5.1 architecture and source-pinned diagrams. The v1.0.0 update documents later additions separately. This Home page provides navigation; dated architecture documents, original reports and meeting records remain historical evidence.
